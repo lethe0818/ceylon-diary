@@ -40,7 +40,7 @@ dialog form .row label{display:flex;align-items:center;gap:5px;min-height:44px;b
 }
 @media(max-width:359px){header small{font-size:11px}.line{padding-left:34px}.line b{font-size:15px}.guide section{margin-left:-30px}.mapBtn{font-size:13px!important;padding:5px}.tag{font-size:11px}.amount{font-size:34px}}
 @media(max-height:480px){.days{position:static}nav button{flex-direction:row}body{padding-bottom:65px}}
-</style>
+.syncBanner{background:#e4f1e9;color:#13594a;width:100%;justify-content:flex-start;text-align:left;padding:13px 15px;min-height:50px;gap:6px;margin-bottom:14px;font-size:14px}.syncBanner span{margin-left:auto;text-align:right;font-size:12px}.syncBanner b{overflow-wrap:anywhere}.syncBanner:hover{background:#d7eadd}</style>
 <header><strong id="logo"></strong><small id="clock"></small></header><main></main><nav aria-label="旅行工具"></nav><dialog></dialog><dialog id="viewer"></dialog><dialog id="picker"></dialog><div role="status" id="toast"></div>
 <script>
 const D=[
@@ -66,7 +66,7 @@ const I=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-li
 let page=0,d=Math.max(0,Math.min(7,today())),state={names:['我','伙伴 B','伙伴 C','伙伴 D'],list:[],checks:{},notes:{},phone:'',rates:{}},timer
 try{state=JSON.parse(localStorage.ceylon26)||state}catch{}
 function toast(s){$('#toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3000)}
-function save(){try{localStorage.ceylon26=JSON.stringify(state)}catch{alert('本机存储不可用，请导出备份。')}}
+function save(){try{localStorage.ceylon26=JSON.stringify(localState)}catch{alert('本机存储不可用，请导出备份。')}}
 function modal(t,s){dlg.innerHTML=row('<h3>'+t+'</h3>',B('✕','dlg.close()','compact'))+s;dlg.showModal();dlg.scrollTop=0}
 function clock(){$('#clock').textContent='斯里兰卡  '+local().slice(11,16)+'  ·  '+(today()<0?'距出发 '+(-today())+' 天':today()>7?'已结束':'第 '+(today()+1)+' 天')}
 clock();setInterval(clock,15000);$('#logo').innerHTML=I('leaf')+' 锡兰漫游'
@@ -135,7 +135,7 @@ function maps(q){
 }
 function mapSettings(){return box('<h3>'+I('map')+' 常用地图</h3><select aria-label="常用地图" id="mapsPref" onchange="remember(this.value)"><option value="">每次询问</option>'+join(Object.entries(providers).map(([k,v])=>'<option value="'+k+'" '+(preferred===k?'selected':'')+'>'+v+'</option>'))+'</select><p>若未安装对应 App 或搜索无结果，可切回每次询问。</p>')}
 
-function trip(){let x=D[d];return '<div class="hero"><div class="cap">SRI LANKA　 /　 08 DAYS</div><h1>斯里兰卡</h1>2026.12.26 — 2027.01.02<br>'+B(I('map')+' 八日路线　↗','overview()','')+'</div><div class="days">'+join(D.map((v,i)=>B('<span>'+dt(i)+' 周'+'六日一二三四五六'[i]+'</span><b>'+(i===3?'努沃勒':v[0])+'</b>','choose('+i+')',i===d?'on':'')))+'</div><div class="grid"><div>'+box(row('<h2>'+x[0]+'</h2>','<span class="tag">DAY 0'+(d+1)+'　/　08</span>')+'<div class="route">'+I('car')+' '+x[2]+'</div>'+join(x[8].map(([t,n,q,p,k],j)=>'<div class="line"><div class="dot">'+I(k)+'</div>'+row('<small>'+t+'</small><br><b>'+n+'</b>',map(q))+'<p>'+p+'</p>'+guide(j)+'</div>'))+B(I('car')+' 给司机看英文路线','driver()','soft fill'))+'</div><div>'+(d<7?stay(d):'')+box('<h3>'+I('sun')+' '+x[6]+'</h3><p>'+x[7]+'</p>','warm')+box('<h3>当日备忘</h3><textarea placeholder="集合时间、车牌、临时变动…" oninput="state.notes[d]=this.value;save()">'+esc(state.notes[d]||'')+'</textarea>')+'</div></div>'}
+function trip(){let x=D[d];return '<div class="hero"><div class="cap">SRI LANKA　 /　 08 DAYS</div><h1>斯里兰卡</h1>2026.12.26 — 2027.01.02<br>'+B(I('map')+' 八日路线　↗','overview()','')+'</div><div class="days">'+join(D.map((v,i)=>B('<span>'+dt(i)+' 周'+'六日一二三四五六'[i]+'</span><b>'+(i===3?'努沃勒':v[0])+'</b>','choose('+i+')',i===d?'on':'')))+'</div><div class="grid"><div>'+box(row('<h2>'+x[0]+'</h2>','<span class="tag">DAY 0'+(d+1)+'　/　08</span>')+'<div class="route">'+I('car')+' '+x[2]+'</div>'+join(x[8].map(([t,n,q,p,k],j)=>'<div class="line"><div class="dot">'+I(k)+'</div>'+row('<small>'+t+'</small><br><b>'+n+'</b>',map(q))+'<p>'+p+'</p>'+guide(j)+'</div>'))+B(I('car')+' 给司机看英文路线','driver()','soft fill'))+'</div><div>'+(d<7?stay(d):'')+box('<h3>'+I('sun')+' '+x[6]+'</h3><p>'+x[7]+'</p>','warm')+box('<h3>行程调整与备忘'+(team?' · 小组共享':'')+'</h3><textarea maxlength="1200" onchange="shareNote(this.value)" placeholder="集合时间、车牌、临时变动…" oninput="if(!team){state.notes[d]=this.value;save()}">'+esc(state.notes[d]||'')+'</textarea>')+'</div></div>'}
 function overview(){modal('8 天 7 晚 · 四人包车',join(D.map((x,i)=>B('<b>'+dt(i)+'　'+x[0]+'</b><br><small>'+x[8].map(a=>a[1]).join(' · ')+'</small>','dlg.close();choose('+i+')','item stack'))))}
 function driver(){let x=D[d];modal('Driver’s itinerary','<h2>'+dt(d)+' · '+x[1]+'</h2><p>4 passengers · Please confirm pickup time and location.</p>'+join(x[8].map((a,i)=>row('<b>'+(i+1)+'. '+a[2]+'</b>',map(a[2]))))+'<p>'+(d===1?'Please drop us at the Pidurangala Rock temple entrance by 4 pm, not the Sigiriya ticket office. We will meet you at the same entrance after the hike.':d===4?'Please take our bags to Ella and meet us at the station.':d===7?'Leave Galle at 15:30 for CMB. Flight at 22:00.':d===0?'Arrival at CMB at 21:00.':'')+'</p>'+(x[3]?'<b>Stay · '+x[3]+'</b>':''))}
 function choose(i){
@@ -152,15 +152,224 @@ let pair=false
 function ledger(){let bal=[0,0,0,0],paid=[...bal];for(let x of state.list){paid[x.p]+=x.c;bal[x.p]+=x.c;x.w.forEach((j,k)=>bal[j]-=Math.floor(x.c/x.w.length)+(k<x.c%x.w.length?1:0))}
 let v=pair?[bal[0],bal[1],bal[2]+bal[3]]:[...bal],out='',nameOf=i=>pair&&i===2?N(2)+' + '+N(3):N(i)
 while(v.some(x=>x<0)){let a=v.indexOf(Math.min(...v)),b=v.indexOf(Math.max(...v)),c=Math.min(-v[a],v[b]);out+=row(nameOf(a)+' → '+nameOf(b),'<b>'+money(c)+'</b>');v[a]+=c;v[b]-=c}
-return '<div class="grid"><div>'+box('<small>四人旅行总支出 · 人民币</small><div class="amount">'+money(sum())+'</div>'+B('＋ 记一笔','edit()','fill'),'dark')+box(row('<h3>分摊明细</h3>',B('设置成员','members()'))+'<p>成员 / 已垫付 / 应承担</p>'+join(bal.map((b,i)=>row(N(i),'<span>'+money(paid[i])+'　 /　'+money(paid[i]-b)+'</span>')))+'<hr style="border:0;margin:20px"><h3>建议转账</h3><label><input type="checkbox" '+(pair?'checked':'')+' onchange="pair=this.checked;render()"> 合并情侣结算（'+N(2)+'、'+N(3)+'）</label><br>'+(out||'已平账'))+'</div><div>'+box('<h3>全部支出 · '+state.list.length+' 笔</h3><p>点记录可修改或删除。仅保存在本机此浏览器，请指定一人记账，在随身页备份。</p>'+join(state.list.map((x,i)=>B(row('<b>'+esc(x.t)+'</b><br><small>'+dt(x.d)+' · '+N(x.p)+' 付 · '+x.w.map(N).join('、')+' 分摊</small>','<span>'+money(x.c)+'<br><small>'+x.a+' '+x.u+'</small></span>'),'edit('+i+')','item stack'))))+'</div></div>'}
-function members(){modal('四位旅伴','<p>将情侣填在第 3、4 位。改名会同步更新历史账目。</p><form>'+join(state.names.map((n,i)=>'<label>成员 '+(i+1)+'<input required maxlength="12" value="'+N(i)+'"></label>'))+'<button class="primary">保存</button></form>');$('form').onsubmit=e=>{e.preventDefault();let a=[...dlg.querySelectorAll('input')].map(i=>i.value.trim());if(a.includes('')||new Set(a).size<4)return alert('请使用四个不同的昵称');state.names=a;save();dlg.close();render()}}
-function edit(i=-1){let x=state.list[i]||{t:'',a:'',u:'LKR',p:0,d,w:[0,1,2,3]},opt=(a,z)=>join(a.map((n,j)=>'<option value="'+j+'" '+(z===j?'selected':'')+'>'+esc(n)+'</option>'))
-modal(i<0?'新增支出':'编辑支出','<form><input id="title" required maxlength="48" placeholder="花在哪儿？如包车尾款" value="'+esc(x.t)+'"><div class="row"><input id="amt" required type="number" step=".01" min=".01" max="100000000" inputmode="decimal" placeholder="金额" value="'+x.a+'"><select id="unit">'+['LKR','CNY','USD'].map(u=>'<option '+(u===x.u?'selected':'')+'>'+u+'</option>').join('')+'</select></div><label>1 人民币兑换多少所选货币<input id="rate" required type="number" min=".0001" max="100000" step="any" inputmode="decimal" placeholder="填实际换汇比例"></label><label>日期<select id="day">'+opt(D.map((a,j)=>dt(j)+' '+a[0]),x.d)+'</select></label><label>谁垫付<select id="payer">'+opt(state.names,x.p)+'</select></label><div>谁分摊 · 勾选的人均分</div><div class="row" style="flex-wrap:wrap">'+join(state.names.map((n,j)=>'<label><input type="checkbox" value="'+j+'" '+(x.w.includes(j)?'checked':'')+'>'+N(j)+'</label>'))+'</div><button class="primary">保存账目</button>'+(i>=0?B('删除记录','removeBill('+i+')','warm'):'')+'</form>')
-let u=$('#unit'),r=$('#rate');u.onchange=()=>{r.readOnly=u.value==='CNY';r.value=r.readOnly?1:(u.value===x.u&&x.r||state.rates[u.value]||'')};u.onchange()
-$('form').onsubmit=e=>{e.preventDefault();let w=[...dlg.querySelectorAll(':checked')].filter(n=>n.type==='checkbox').map(n=>+n.value),a=+$('#amt').value,c=Math.round(a*100/r.value),t=$('#title').value.trim();if(!w.length||!t||!c)return alert('请填写用途、勾选分摊人并确认折合金额至少 0.01 元');let b={w,a,c,t,u:u.value,r:+r.value,d:+$('#day').value,p:+$('#payer').value};state.rates[b.u]=b.r;if(i<0)state.list.unshift(b);else state.list[i]=b;save();dlg.close();render()}}
-function removeBill(i){if(confirm('删除这笔支出？')){state.list.splice(i,1);save();dlg.close();render()}}
-function kit(){let tasks=['按护照核对入境许可、保险和回程机票','核实 Aayu Lagoon、Highland View 四人床位','确认 Palm8 连住两晚、退房时间和费用','包车确认后备厢可放四人行李、司机食宿、高速停车、超时费和尾款币种','核对 Nanu Oya → Ella 车次、座位和停运备选','向船方确认元旦观鲸码头、接送和退改','保存离线地图、订单地址与车票截图','带转换插头、防晒、防蚊、薄外套和遮肩长衣'];return '<h2>随身工具</h2><div class="grid"><div>'+box('<h3>出发前 · '+tasks.filter((_,i)=>state.checks[i]).length+' / 8</h3>'+join(tasks.map((t,i)=>'<label class="item" style="display:block"><input type="checkbox" '+(state.checks[i]?'checked':'')+' onchange="state.checks['+i+']=this.checked;save();render()"> '+t+'</label>')))+box('<h3>出行参考</h3>'+link('入境 ETA ↗','https://www.eta.gov.lk/slvisa/visainfo/center.jsp?locale=en_US')+link('铁路订座 ↗','https://seatreservation.railway.gov.lk/')+link('皮杜兰加拉岩登山指南 ↗','https://blog.reservations.lk/pidurangala-rock-guide/')+link('佛牙寺参观须知 ↗','https://sridaladamaligawa.lk/faq/'))+'</div><div>'+mapSettings()+box('<h3>包车联系</h3><p>斯里兰卡时间比北京时间慢 2 小时 30 分钟。车程按原计划估算，出发前与司机核对。</p><input type="tel" placeholder="司机电话，含国家区号" value="'+esc(state.phone)+'" onchange="state.phone=this.value.replace(/[^+0-9]/g,\'\');save();render()">'+(state.phone?link('拨打司机电话','tel:'+state.phone):''))+box('<h3>当地紧急联系</h3>'+row(link('报警 119','tel:119'),link('救护车 1990','tel:1990'))+link('查看号码来源 ↗','https://www.gov.uk/foreign-travel-advice/sri-lanka/getting-help'),'warm')+box('<h3>本机数据</h3><p>仅当前浏览器保存，不跨设备同步。备份含账本、电话、备忘与清单，请妥善保管。恢复会替换本机数据。</p>'+B('导出备份','backup()','primary fill')+'<br><label>恢复 JSON 备份<input type="file" accept=".json" onchange="restore(this.files[0])"></label>')+'</div></div>'}
+return banner()+'<div class="grid"><div>'+box('<small>四人旅行总支出 · 人民币</small><div class="amount">'+money(sum())+'</div>'+B('＋ 记一笔','edit()','fill'),'dark')+box(row('<h3>分摊明细</h3>',B('设置成员','members()'))+'<p>成员 / 已垫付 / 应承担</p>'+join(bal.map((b,i)=>row(N(i),'<span>'+money(paid[i])+'　 /　'+money(paid[i]-b)+'</span>')))+'<hr style="border:0;margin:20px"><h3>建议转账</h3><label><input type="checkbox" '+(pair?'checked':'')+' onchange="pair=this.checked;render()"> 合并情侣结算（'+N(2)+'、'+N(3)+'）</label><br>'+(out||'已平账'))+'</div><div>'+box('<h3>全部支出 · '+state.list.length+' 笔</h3><p>点记录可修改或删除。'+(team?'联网时实时更新，待传账目自动重试。相同记录以最后到达的修改为准。':'本机保存。点上方开启四人共享。')+'</p>'+join(state.list.map((x,i)=>B(row('<b>'+esc(x.t)+(isPhoto(x.pic)?' · 有小票':'')+'</b><br><small>'+dt(x.d)+' · '+N(x.p)+' 付 · '+x.w.map(N).join('、')+' 分摊</small>','<span>'+money(x.c)+'<br><small>'+x.a+' '+x.u+'</small></span>'),'edit('+i+')','item stack'))))+'</div></div>'}
+function members(){modal('四位旅伴','<p>将情侣填在第 3、4 位。改名会同步更新历史账目。</p><form>'+join(state.names.map((n,i)=>'<label>成员 '+(i+1)+'<input required maxlength="12" value="'+N(i)+'"></label>'))+'<button class="primary">保存</button></form>');$('form').onsubmit=e=>{e.preventDefault();let a=[...dlg.querySelectorAll('input')].map(i=>i.value.trim());if(a.includes('')||new Set(a).size<4)return alert('请使用四个不同的昵称');if(team)enqueue('names',a);else{state.names=a;save()}dlg.close();render()}}
+function edit(i=-1){let x=state.list[i]||{t:'',a:'',u:'LKR',p:team?.seat??0,d,w:[0,1,2,3]},opt=(a,z)=>join(a.map((n,j)=>'<option value="'+j+'" '+(z===j?'selected':'')+'>'+esc(n)+'</option>'))
+modal(i<0?'新增支出':'编辑支出','<form><input id="title" required maxlength="48" placeholder="花在哪儿？如包车尾款" value="'+esc(x.t)+'"><div class="row"><input id="amt" required type="number" step=".01" min=".01" max="100000000" inputmode="decimal" placeholder="金额" value="'+x.a+'"><select id="unit">'+['LKR','CNY','USD'].map(u=>'<option '+(u===x.u?'selected':'')+'>'+u+'</option>').join('')+'</select></div><label>1 人民币兑换多少所选货币<input id="rate" required type="number" min=".0001" max="100000" step="any" inputmode="decimal" placeholder="填实际换汇比例"></label><label>日期<select id="day">'+opt(D.map((a,j)=>dt(j)+' '+a[0]),x.d)+'</select></label><label>谁垫付<select id="payer">'+opt(state.names,x.p)+'</select></label><div>谁分摊 · 勾选的人均分</div><div class="row">'+B('四人','selectRoom(2)')+B('1、2 号房客','selectRoom(0)')+B('3、4 号房客','selectRoom(1)')+'</div><div class="row" style="flex-wrap:wrap">'+join(state.names.map((n,j)=>'<label><input type="checkbox" value="'+j+'" '+(x.w.includes(j)?'checked':'')+'>'+N(j)+'</label>'))+'</div><details><summary>小票照片 · '+(isPhoto(x.pic)?'已附照片':'可选')+'</summary><small>照片会压缩。共享模式下全组可见，历史版本会保留，请先遮住敏感信息。</small><input type="file" accept="image/*" onchange="pickPhoto(this)"></details><div id="receipt"></div><button class="primary">保存账目</button>'+(i>=0?B('删除记录','removeBill('+i+')','warm'):'')+'</form>')
+attachPhoto(x.pic);let u=$('#unit'),r=$('#rate');u.onchange=()=>{r.readOnly=u.value==='CNY';r.value=r.readOnly?1:(u.value===x.u&&x.r||state.rates[u.value]||'')};u.onchange()
+$('form').onsubmit=e=>{e.preventDefault();let w=[...dlg.querySelectorAll(':checked')].filter(n=>n.type==='checkbox').map(n=>+n.value),a=+$('#amt').value,c=Math.round(a*100/r.value),t=$('#title').value.trim();if(!w.length||!t||!c)return alert('请填写用途、勾选分摊人并确认折合金额至少 0.01 元');let b={pic:$('#receipt img')?.src||null,w,a,c,t,u:u.value,r:+r.value,d:+$('#day').value,p:+$('#payer').value};state.rates[b.u]=b.r;if(team){enqueue('bill'+(i<0?uid():x.id),b)}else{if(i<0)state.list.unshift(b);else state.list[i]=b;save()}dlg.close();render()}}
+function removeBill(i){if(confirm('删除这笔支出？')){if(team)enqueue('bill'+state.list[i].id,null);else{state.list.splice(i,1);save()}dlg.close();render()}}
+function kit(){let tasks=['按护照核对入境许可、保险和回程机票','核实 Aayu Lagoon、Highland View 四人床位','确认 Palm8 连住两晚、退房时间和费用','包车确认后备厢可放四人行李、司机食宿、高速停车、超时费和尾款币种','核对 Nanu Oya → Ella 车次、座位和停运备选','向船方确认元旦观鲸码头、接送和退改','保存离线地图、订单地址与车票截图','带转换插头、防晒、防蚊、薄外套和遮肩长衣'];return '<h2>随身工具</h2>'+banner()+'<div class="grid"><div>'+box('<h3>出发前 · '+tasks.filter((_,i)=>state.checks[i]).length+' / 8</h3>'+join(tasks.map((t,i)=>'<label class="item" style="display:block"><input type="checkbox" '+(state.checks[i]?'checked':'')+' onchange="state.checks['+i+']=this.checked;save();render()"> '+t+'</label>')))+box('<h3>出行参考</h3>'+link('入境 ETA ↗','https://www.eta.gov.lk/slvisa/visainfo/center.jsp?locale=en_US')+link('铁路订座 ↗','https://seatreservation.railway.gov.lk/')+link('皮杜兰加拉岩登山指南 ↗','https://blog.reservations.lk/pidurangala-rock-guide/')+link('佛牙寺参观须知 ↗','https://sridaladamaligawa.lk/faq/'))+'</div><div>'+mapSettings()+box('<h3>包车联系</h3><p>斯里兰卡时间比北京时间慢 2 小时 30 分钟。车程按原计划估算，出发前与司机核对。</p><input type="tel" placeholder="司机电话，含国家区号" value="'+esc(state.phone)+'" onchange="sharePhone(this.value)">'+(state.phone?link('拨打司机电话','tel:'+state.phone):''))+box('<h3>当地紧急联系</h3>'+row(link('报警 119','tel:119'),link('救护车 1990','tel:1990'))+link('查看号码来源 ↗','https://www.gov.uk/foreign-travel-advice/sri-lanka/getting-help'),'warm')+(team?box('<h3>数据备份</h3><p>导出账单、电话、备忘和个人清单，不含成员码。恢复到本机请先切回本机账本。</p>'+B('导出备份','backup()','primary fill')):box('<h3>本机数据</h3><p>仅当前浏览器保存，不跨设备同步。备份含账本、电话、备忘与清单，请妥善保管。恢复会替换本机数据。</p>'+B('导出备份','backup()','primary fill')+'<br><label>恢复 JSON 备份<input type="file" accept=".json" onchange="restore(this.files[0])"></label>'))+'</div></div>'}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='Ceylon-'+local().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-async function restore(f){if(!f)return;try{let z=JSON.parse(await f.text()),idx=n=>[0,1,2,3].includes(n);if(z.names.length!==4||!z.names.every(n=>typeof n==='string')||!/^\+?[0-9]*$/.test(z.phone)||!z.notes||!z.checks||!z.rates||!z.list.every(x=>Number.isSafeInteger(x.c)&&x.c>0&&Number.isFinite(x.a)&&['CNY','LKR','USD'].includes(x.u)&&idx(x.p)&&Number.isInteger(x.d)&&D[x.d]&&Array.isArray(x.w)&&x.w.length&&x.w.every(idx)))throw Error();if(confirm('用备份覆盖本机数据？共 '+z.list.length+' 笔支出。')){state=z;save();render();toast('已恢复')}}catch{alert('请使用本页导出的有效备份')}}
+async function restore(f){if(!f)return;try{let z=JSON.parse(await f.text()),idx=n=>[0,1,2,3].includes(n);if(z.names.length!==4||!z.names.every(n=>typeof n==='string')||!/^\+?[0-9]*$/.test(z.phone)||!z.notes||!z.checks||!z.rates||!z.list.every(x=>Number.isSafeInteger(x.c)&&x.c>0&&Number.isFinite(x.a)&&['CNY','LKR','USD'].includes(x.u)&&idx(x.p)&&Number.isInteger(x.d)&&D[x.d]&&Array.isArray(x.w)&&x.w.length&&x.w.every(idx)))throw Error();if(confirm('用备份覆盖本机数据？共 '+z.list.length+' 笔支出。')){Object.assign(localState,z);state=localState;save();render();toast('已恢复')}}catch{alert('请使用本页导出的有效备份')}}
+const FIREBASE_CONFIG={"apiKey":"AIzaSyAstlA-yESPR3G7pw7yc4YVmMyUe8Ehs0I","authDomain":"ceylon-diary-90b27.firebaseapp.com","projectId":"ceylon-diary-90b27","appId":"1:434971607169:web:00569542188a08932f8d80"};
+const teamStore='ceylon26.group.v1',localState=state
+let team=null,running=false,notice='',refreshUI=false
+try{team=JSON.parse(localStorage.getItem(teamStore))}catch{}
+const uid=()=>crypto.randomUUID().replaceAll('-',''),keygen=()=>uid()+uid()
+function validBill(b){
+ return b&&(!b.pic||isPhoto(b.pic))&&typeof b.t==='string'&&b.t.length<=100&&Number.isSafeInteger(b.c)&&b.c>0&&Number.isFinite(b.a)&&Number.isFinite(b.r)&&['LKR','CNY','USD'].includes(b.u)&&[0,1,2,3].includes(b.p)&&Number.isInteger(b.d)&&D[b.d]&&Array.isArray(b.w)&&b.w.length&&b.w.length<=4&&new Set(b.w).size===b.w.length&&b.w.every(i=>[0,1,2,3].includes(i))
+}
+function validEvent(e){
+ return e&&/^[a-f0-9]{32}$/.test(e.id)&&(
+ (e.key==='names'&&Array.isArray(e.value)&&e.value.length===4&&e.value.every(n=>typeof n==='string'&&n.length<=12))||
+ (e.key==='phone'&&typeof e.value==='string'&&/^\+?[\d]{0,22}$/.test(e.value))||
+ (/^note[0-7]$/.test(e.key)&&typeof e.value==='string'&&e.value.length<=1200)||
+ (/^bill[a-f0-9]{32}$/.test(e.key)&&(e.value===null||validBill(e.value))))
+}
+function events(){return team.log.concat(team.queue)}
+function latest(){return new Map(events().map(e=>[e.key,e]))}
+function project(){
+ const data=latest()
+ state={names:data.get('names')?.value||['成员 A','成员 B','成员 C','成员 D'],phone:data.get('phone')?.value||'',notes:{},checks:localState.checks,rates:localState.rates,list:[]}
+ for(const [key,e] of data){
+ if(key.startsWith('note'))state.notes[key.slice(4)]=e.value
+ if(key.startsWith('bill')&&e.value)state.list.unshift({...e.value,id:key.slice(4)})
+ }
+}
+function persist(){
+ try{localStorage.setItem(teamStore,JSON.stringify(team));return true}catch{alert('无法写入手机缓存，请先备份并释放空间。');return false}
+}
+function enqueue(key,value){
+ let e={id:uid(),key,value,by:team.seat}
+ if(!validEvent(e)){alert('请检查输入格式或长度');project();return}
+ team.queue.push(e);persist();project();save();syncNow()
+}
+function badge(){return !team?'本机账本 · 开启共享':notice||(team.queue.length?'待上传 '+team.queue.length+' 笔':running?'同步中…':'已同步')}
+function banner(){return '<button type="button" class="syncBanner" onclick="teamMenu()">'+I('cash')+'<b>'+(team?'共享小组 · '+N(team.seat):'四人同行')+'</b><span id="syncState">'+esc(badge())+'</span> ›</button>'}
+function paint(){
+ let el=$('#syncState');if(el)el.textContent=badge()
+ if(!refreshUI||dlg.open||document.querySelector('dialog[open]')||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return
+ project();refreshUI=false
+ if(page===0){let note=$('textarea');if(note)note.value=state.notes[d]||''}
+ else render()
+}
+async function syncNow(){
+ if(!team||running||document.hidden)return
+ if(!navigator.onLine){notice='离线 · 待传 '+team.queue.length;paint();return}
+ running=true;notice='';paint()
+ let current=team
+ try{
+ const pending=team.queue.slice(0,12)
+ const answer=await exchange(team.code,team.cursor,pending)
+ if(team!==current)return
+ fold(answer)
+ notice=team.queue.length?'待上传 '+team.queue.length+' 笔':''
+ }catch(e){notice=e.message==='denied'?'成员码失效，请核对':'暂未连接 · 待传 '+current.queue.length}
+ finally{running=false;paint()}
+}
+function fold(answer){
+ const seen=new Set(team.log.map(e=>e.id))
+ for(const e of answer.rows){
+ if(!validEvent(e)||![0,1,2,3].includes(e.by))throw Error('invalid')
+ if(!seen.has(e.id)){team.log.push(e);seen.add(e.id);refreshUI=true}
+ }
+ team.log=answer.rows;team.cursor=answer.cursor
+ team.queue=team.queue.filter(e=>!seen.has(e.id));persist()
+}
+function teamMenu(){
+ if(!team)return modal('四人共享','<p>创建后可同步支出、成员昵称、每日备忘和司机电话。行李清单和常用地图仍留在各自手机上。</p><div class="stack">'+B('创建旅行小组','newGroup()','primary fill')+'<label>加入小组或换手机<input id="invite" type="password" placeholder="粘贴你的个人成员码" autocomplete="off"></label>'+B('使用成员码加入','joinGroup()','soft fill')+'<small>公开网页不含成员码。每人使用自己的码，请勿公开或放进仓库。原本机账本单独保留。</small></div>')
+ modal('小组管理','<div class="stack"><b>'+N(team.seat)+' · '+esc(badge())+'</b><p>每个码只发给对应成员。持码人可查看和修改共享内容。换设备时使用本人原码。</p>'+join(state.names.map((n,i)=>team.codes||i===team.seat?B('复制 '+N(i)+' 的成员码','copyCode('+i+')','soft fill'):''))+B('立即同步','dlg.close();syncNow()')+B('变更记录与回收站','activity()')+B('导出当前数据备份','backup()')+B('切回本机账本','leaveTeam()','warm fill')+'</div>')
+}
+async function copyCode(i){let v=team.codes?.[i]||team.code;try{await navigator.clipboard.writeText(v);alert('已复制，请私下发送并妥善保存。')}catch{prompt('长按复制你的成员码',v)}}
+function newGroup(){
+ modal('创建旅行小组','<p>你是第 1 位，也是小组管理员。第 3、4 位可合并结算。请先给四位成员取昵称。</p><form>'+join(localState.names.map((n,i)=>'<label>成员 '+(i+1)+'<input required maxlength="12" value="'+esc(n==='我'?'成员 A':n)+'"></label>'))+(localState.list.length?'<label><input type="checkbox" id="importOld"> 同时导入本机 '+localState.list.length+' 笔支出</label>':'')+'<small>仅上传昵称和勾选的账目。本机旧备忘和电话不自动上传。</small><button class="primary">确认创建</button></form>')
+ $('form').onsubmit=async ev=>{
+ ev.preventDefault();let names=[...dlg.querySelectorAll('input:not([type=checkbox])')].map(n=>n.value.trim())
+ if(names.includes('')||new Set(names).size!==4)return alert('请使用四个不同的昵称')
+ const bills=$('#importOld')?.checked?localState.list.slice().reverse():[]
+ if(bills.some(b=>!validBill(b)))return alert('本机有格式异常的账目，请先核对')
+ const codes=Array.from({length:4},()=>keygen())
+ await enter(codes[0],codes,names,bills)
+ }
+}
+function joinGroup(){let c=$('#invite').value.trim();if(!/^[a-f0-9]{64}$/.test(c))return alert('请粘贴完整个人成员码');enter(c)}
+let joining=false
+async function enter(code,codes,names,bills=[]){
+ if(joining)return
+ if(!navigator.onLine)return alert("首次连接需要网络")
+ joining=true;const button=dlg.querySelector("button.primary,button.fill");if(button){button.disabled=true;button.textContent="正在连接…"}
+ try{
+ const result=codes?await setupGroup(codes,names):await exchange(code,0,[])
+ team={code,codes,seat:result.seat,log:[],queue:[],cursor:0}
+ fold(result)
+ for(let b of bills)team.queue.push({key:'bill'+uid(),value:b,by:team.seat,id:uid()})
+ if(!persist())throw Error()
+ notice='';project();dlg.close();go(2);syncNow();if(codes)teamMenu()
+ }catch(e){team=null;state=localState;alert(e.message==='denied'?'成员码无效，请联系创建人。':'连接失败，请检查网络后重试。')}
+ finally{joining=false;if(button){button.disabled=false;button.textContent=codes?'确认创建':'使用成员码加入'}}
+}
+function leaveTeam(){
+ if(team.queue.length||running)return alert('请等同步完成后再退出。')
+ if(!confirm('已保存成员码了吗？退出会清除本机的小组缓存和邀请信息，需凭码重新加入。'))return
+ localStorage.removeItem(teamStore);location.reload()
+}
+function activity(){
+ const all=events(),last=latest()
+ modal('小组动态',join(all.slice().reverse().map((e,i)=>{
+ let bill=e.key.startsWith('bill'),old=bill&&!e.value?all.slice(0,all.length-i-1).reverse().find(o=>o.key===e.key&&o.value):null
+ let what=bill?(e.value?'记录 · '+esc(e.value.t)+' '+money(e.value.c):'删除 · '+esc(old?.value.t||'支出')):e.key==='names'?'更新了成员昵称':e.key==='phone'?'更新了司机电话':'更新了 '+dt(+e.key.slice(4))+' 备忘'
+ return '<div class="item">'+N(e.by)+' · '+what+'<br><small>'+(e.at?new Date(e.at).toLocaleString('zh-CN'):'待上传')+'</small>'+(old&&last.get(e.key).id===e.id?B('恢复账目','revive('+all.indexOf(old)+')'):'')+'</div>'
+ })))
+}
+function revive(i){let e=events()[i];if(e&&e.value&&!latest().get(e.key)?.value){enqueue(e.key,e.value);dlg.close();render()}}
+if(team){project();notice='正在连接…'}
+window.addEventListener('online',syncNow)
+window.addEventListener('offline',()=>{if(team){notice='离线 · 待传 '+team.queue.length;paint()}})
+document.addEventListener('visibilitychange',syncNow)
+dlg.addEventListener('close',()=>setTimeout(paint,0))
+setInterval(syncNow,12000)
+setTimeout(syncNow,100)
+function selectRoom(n){
+ dlg.querySelectorAll('input[type=checkbox]').forEach((c,i)=>c.checked=n===2||Math.floor(i/2)===n)
+}
+function isPhoto(s){return typeof s==='string'&&s.length<45000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(s)}
+function attachPhoto(s){
+ let row=$('#receipt')
+ row.innerHTML=isPhoto(s)?'<img alt="消费凭证" style="width:100%;border-radius:12px" src="'+s+'">'+B('移除照片','attachPhoto(null)','warm fill'):''
+}
+async function pickPhoto(input){
+ let f=input.files[0];if(!f)return
+ let submit=dlg.querySelector('button.primary');submit.disabled=true
+ try{
+ const img=await createImageBitmap(f),canvas=document.createElement('canvas')
+ for(let edge=1050;edge>=350;edge-=100){
+ const scale=Math.min(1,edge/Math.max(img.width,img.height))
+ canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale))
+ canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
+ let data=canvas.toDataURL('image/jpeg',0.72)
+ if(isPhoto(data)){if(input.isConnected)attachPhoto(data);img.close();return}
+ }
+ throw Error()
+ }catch{alert('照片无法处理，请裁剪后改用 JPG 或 PNG。')}
+ finally{submit.disabled=false;input.value=''}
+}
+let engine,remoteRoom,stopFeed,remoteData,connected=false
+async function services(){
+ if(engine)return engine
+ const root='https://www.gstatic.com/firebasejs/11.10.0/'
+ const [app,A,F]=await Promise.all(['app','auth','firestore'].map(x=>import(root+'firebase-'+x+'.js')))
+ const project=app.initializeApp(FIREBASE_CONFIG)
+ const auth=A.getAuth(project);await auth.authStateReady()
+ const user=auth.currentUser||(await A.signInAnonymously(auth)).user
+ return engine={db:F.getFirestore(project),who:user.uid,F}
+}
+function serial(e,F,seat){return {body:JSON.stringify({key:e.key,value:e.value}),at:F.serverTimestamp(),by:seat}}
+function decodeRows(query){
+ return query.docs.map(row=>{
+ const v=row.data()
+ try{return {...JSON.parse(v.body),id:row.id,by:v.by,at:v.at?.toMillis()}}catch{return {}}
+ }).filter(e=>validEvent(e)&&[0,1,2,3].includes(e.by))
+}
+async function startFeed(code,codes,names){
+ const {db,who,F}=await services(),doc=(...p)=>F.doc(db,...p)
+ const batch=F.writeBatch(db)
+ let room,seat
+ if(codes){
+ room=uid();seat=0
+ batch.set(doc('trips',room),{owner:who})
+ codes.forEach((c,i)=>batch.set(doc('tickets',c),{room,seat:i}))
+ batch.set(doc('trips',room,'events',uid()),serial({key:'names',value:names},F,0))
+ }else{
+ const ticket=await F.getDocFromServer(doc('tickets',code))
+ if(!ticket.exists())throw Error('denied')
+ ;({room,seat}=ticket.data())
+ }
+ batch.set(doc('trips',room,'members',who),{seat,code})
+ await batch.commit()
+ const q=F.query(F.collection(db,'trips',room,'events'),F.orderBy('at'))
+ const init=await F.getDocsFromServer(q)
+ if(stopFeed)stopFeed()
+ remoteRoom=room;connected=true;remoteData={rows:decodeRows(init),cursor:0,seat}
+ stopFeed=F.onSnapshot(q,{includeMetadataChanges:true},snap=>{
+ if(snap.metadata.hasPendingWrites||!team||team.code!==code)return
+ connected=!snap.metadata.fromCache
+ if(connected){
+ remoteData={rows:decodeRows(snap),cursor:0,seat}
+ fold(remoteData);notice='';paint()
+ }else{notice='离线 · 待传 '+team.queue.length;paint()}
+ },()=>{remoteRoom=null;notice='连接中断，等待重试';paint()})
+ return remoteData
+}
+async function setupGroup(codes,names){return startFeed(codes[0],codes,names)}
+async function exchange(code,cursor,items){
+ if(!team)return startFeed(code)
+ if(!remoteRoom)await startFeed(code)
+ if(navigator.onLine===false)throw Error()
+ const {F,db}=engine,existing=new Set(remoteData.rows.map(x=>x.id))
+ for(let e of items){
+ if(existing.has(e.id))continue
+ const ref=F.doc(db,'trips',remoteRoom,'events',e.id)
+ try{await F.setDoc(ref,serial(e,F,team.seat))}catch(err){
+ if(err.code!=='permission-denied'||!(await F.getDocFromServer(ref)).exists())throw err
+ }
+ }
+ if(!connected)throw Error()
+ return remoteData
+}
+
+function shareNote(v){if(team&&v!==(state.notes[d]||''))enqueue('note'+d,v)}
+function sharePhone(v){v=v.replace(/[^+0-9]/g,'');if(team)enqueue('phone',v);else{state.phone=v;save()}render()}
+
 render()
 </script></html>
