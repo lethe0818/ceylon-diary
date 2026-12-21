@@ -40,7 +40,7 @@ dialog form .row label{display:flex;align-items:center;gap:5px;min-height:44px;b
 }
 @media(max-width:359px){header small{font-size:11px}.line{padding-left:34px}.line b{font-size:15px}.guide section{margin-left:-30px}.mapBtn{font-size:13px!important;padding:5px}.tag{font-size:11px}.amount{font-size:34px}}
 @media(max-height:480px){.days{position:static}nav button{flex-direction:row}body{padding-bottom:65px}}
-.syncBanner{background:#e4f1e9;color:#13594a;width:100%;justify-content:flex-start;text-align:left;padding:13px 15px;min-height:50px;gap:6px;margin-bottom:14px;font-size:14px}.syncBanner span{margin-left:auto;text-align:right;font-size:12px}.syncBanner b{overflow-wrap:anywhere}.syncBanner:hover{background:#d7eadd}</style>
+.syncBanner{background:#e4f1e9;color:#13594a;width:100%;justify-content:flex-start;text-align:left;padding:13px 15px;min-height:50px;gap:6px;margin-bottom:14px;font-size:14px}.syncBanner span{margin-left:auto;text-align:right;font-size:12px}.syncBanner b{overflow-wrap:anywhere}.syncBanner:hover{background:#d7eadd}.timeNote{background:#eef3eb;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:13px;color:#386458}.timeNote small{display:block;margin-top:3px;font-size:12px;line-height:1.7}.line small{font-size:13px}.line b{line-height:1.5}@media(max-width:780px){.line .row>div{flex:1}.line small{font-size:12px}.line .mapBtn{flex:none}} </style>
 <header><strong id="logo"></strong><small id="clock"></small></header><main></main><nav aria-label="旅行工具"></nav><dialog></dialog><dialog id="viewer"></dialog><dialog id="picker"></dialog><div role="status" id="toast"></div>
 <script>
 const D=[
@@ -61,6 +61,104 @@ const D=[
 ['加勒','Galle','米瑞莎 → 加勒约 1 小时 · 加勒 → 机场约 2.5–3 小时','','','','沿城墙告别印度洋','今天要提前退房，别等订单标注的 20:00。与司机确认高速费、尾款和机场下客点。',[
 ['上午','加勒古堡','Galle Fort','从米瑞莎约 34 km，留时间逛老城街巷。','car'],['午后','灯塔与海边城墙','Galle Lighthouse','吃完午饭取齐行李，设好离城提醒。','pin'],['15:30','包车出发去机场','Bandaranaike International Airport','计划 18:00–18:30 到达，遇拥堵提前出发。','car'],['22:00','返程航班','Bandaranaike International Airport','核对实际起飞时间和值机截止时间。','plane']]]
 ]
+const schedule=[
+[
+['21:00','航班抵达 · 按机票','Bandaranaike International Airport','原行程抵达时间。21:00–22:30 预留给入境、取行李和找司机。','plane',null],
+['22:30–23:15','包车去尼甘布','Aayu Lagoon Negombo','预计车程 30–45 分钟。若航班晚点，联系住宿方确认取钥匙方式。','car',1],
+['23:15 左右','入住后直接休息','Aayu Lagoon Negombo','明早需 07:00 发车，提前联系酒店准备打包早餐。','bed',null]
+],
+[
+['06:30','打包早餐、退房','Aayu Lagoon Negombo','取齐行李，与司机核对品纳维拉及皮杜兰加拉岩路线。','bed',null],
+['07:00','包车出发 · 建议准时','Pinnawala Elephant Orphanage','预计 09:30 左右到品纳维拉。山路、拥堵和停留会影响到达时间。','car',null],
+['09:30–11:00','品纳维拉看象','Pinnawala Elephant Orphanage','10:00 看象群去河边洗浴，以园方当天安排为准。若上午晚了，缩短停留。','pin',0],
+['11:00–15:15','离开园区，途中简餐','Pidurangala Rock Temple, Sigiriya','15:15–16:00 抵达寺庙入口。不要把登山时间往天黑后推。','car',null],
+['16:00 左右','登皮杜兰加拉岩，远眺狮子岩','Pidurangala Rock Temple, Sigiriya','从对面看狮子岩。湿滑时不走最后的攀爬段，出发前核对最晚入场时间。','hill',1],
+['18:00 左右','下山、入住与晚餐','Rankendiya Resort Habarana','下山时间随光线和路况调整，约好司机在寺庙入口接车，之后前往哈巴拉纳。','bed',null]
+],
+[
+['08:30','退房出发去康提','Royal Botanic Gardens Peradeniya','哈巴拉纳出发，车程约 2.5–3 小时。','car',null],
+['11:30–12:30','午餐','Peradeniya','在植物园附近午餐。','pin',null],
+['12:30–15:00','皇家植物园','Royal Botanic Gardens Peradeniya','安排约 2.5 小时，路上耽搁时先缩短植物园。','leaf',0],
+['15:30–16:30','入住、休息','Richmond House Kandy by Ceylon Breeze Hotels','留出放行李和更换寺庙着装的时间。','bed',null],
+['17:00–17:45','康提湖散步','Kandy Lake','沿湖走往佛牙寺附近，提前核对入口。','pin',1],
+['17:45 到达｜18:30 左右','佛牙寺排队与晚间仪式','Sri Dalada Maligawa','仪式按当天安排。路上耽搁时保留排队时间。','pin',2],
+['19:30','晚餐','Kandy','结束后与司机约好次日 09:00 发车。','pin',null]
+],
+[
+['08:30｜09:00','早餐后退房出发','Nuwara Eliya','08:30 早餐，09:00 发车，沿途停靠由司机按路况安排。','car',null],
+['11:30–13:00','沿途观景与 Damro 茶厂','Damro Labookellie Tea Centre','随后午餐。Damro 与 Pedro 二选一，不需要两家都赶。','leaf',0],
+['14:30–15:30','入住休息','Highland View Nuwara Eliya','核对酒店定位和四人床位。','bed',null],
+['15:30 可选','Pedro 茶厂 · 替换 Damro','Pedro Tea Estate','选择 Pedro 时，上午略过 Damro，公园顺延或缩短。','leaf',1],
+['16:00–17:00','维多利亚公园','Victoria Park Nuwara Eliya','时间不足时短逛即可。','leaf',2],
+['18:30','晚餐与次日确认','Nuwara Eliya','饭后核对火车票、最终车次、司机带行李和 Ella 接站点。','pin',null]
+],
+[
+['07:00','早餐、退房 · 首选方案','Highland View Nuwara Eliya','以下为首选 09:00 火车的建议安排，车次与有票情况待确认。','bed',null],
+['07:45｜08:15','包车送站与候车','Nanu Oya Railway Station','07:45 出发，08:15 到 Nanu Oya。司机带大件行李去 Ella，贵重物品随身带。','car',0],
+['09:00 待确认｜约 11:25 到达','高山火车 Nanu Oya → Ella','Ella Railway Station','按最终出票时间执行。到站后与司机会合，车程为估算。','train',1],
+['12:00–13:30｜14:00','午餐、酒店放行李','Little Paradise Homestay Ella','14:00 放行李，若不能提前入住可先寄存。','bed',null],
+['15:00–17:00','九拱桥观景','Nine Arches Bridge Ella','九拱桥在 Ella 站之后，不用在这段车程里等桥出现。','hill',2],
+['备选 · 13:00 火车待确认','晚班方案与包车备选','Nanu Oya Railway Station','11:30 出发去车站，约 15:20 到 Ella。下雨或晚点，把桥改到次日 07:00 左右，替换小亚当峰。两班都不合适则约 09:00 全程包车。周三不按 14:30 排。','train',null]
+],
+[
+['06:45｜07:00–08:30','出发与小亚当峰徒步','Little Adams Peak Ella','若前一天九拱桥延期，今天 07:00 左右用九拱桥替换小亚当峰，不叠加。','hill',0],
+['08:30–09:30','早餐、退房','Little Paradise Homestay Ella','取齐行李，准备较长的山路转场。','bed',null],
+['09:45','包车发车去米瑞莎','Mirissa','按路况预估 15:00–16:15 到达米瑞莎。','car',null],
+['顺路可停 15 分钟','拉瓦纳瀑布','Ravana Falls','由司机按停车条件决定是否停靠。','car',1],
+['12:30 左右','途中午餐','Mirissa','餐厅由司机按当天路线安排，不把此处地图当成午餐点。','pin',null],
+['15:00–16:15','抵达并入住','Palm8 Mirissa','提前确认连住订单和实际入住时间。','bed',null],
+['17:00–18:15','海滩放松','Mirissa Beach','日落前散步。','pin',2],
+['19:00','跨年晚餐','Mirissa Beach','晚餐前与船方确认次日集合点、接送和出海状态。','pin',null]
+],
+[
+['06:00 集合｜06:30 出海 · 参考','米瑞莎观鲸','Mirissa Fisheries Harbour','时间、具体码头、接送及出海状态以船方通知为准。','boat',0],
+['11:00–14:00 预留','返港与午餐','Mirissa','有时约 14:00 才返港；若晚回，下午行程顺延。','pin',null],
+['15:30–16:45','椰子树山','Coconut Tree Hill Mirissa','留意海边风雨和湿滑路面。','leaf',1],
+['17:00–18:15','鹦鹉岩或海滩','Parrot Rock Mirissa','涨潮或浪大就在岸边看。','pin',2],
+['停航备选','睡饱后吃海边早餐','Mirissa Beach','不默认挪到 1/2 补船，避免挤掉加勒或影响机场转场。','pin',null]
+],
+[
+['08:30','退房上车去加勒','Galle Fort','行李全部随车，不按酒店订单上的 20:00 退房。','car',null],
+['09:30–11:45','加勒古堡老街','Galle Fort','米瑞莎到加勒预估约 1 小时。','pin',0],
+['11:45–12:30','灯塔和城墙','Galle Lighthouse','面海步道走一段，按天气调整。','pin',1],
+['12:30–13:30','午餐、取齐行李','Galle Fort','午餐后留出回停车点、洗手间和确认尾款的时间。','pin',null],
+['14:15 · 建议离城','包车前往机场','Bandaranaike International Airport','比旧版 15:30 提前 75 分钟。目标 17:00–18:00 到机场，留出路况余量。','car',null],
+['17:00–18:00','预计到机场，办理出境','Bandaranaike International Airport','按国际航班提前至少 4 小时的建议预留，到达时间仍受路况影响。','plane',null],
+['22:00','返程航班 · 按机票','Bandaranaike International Airport','原行程时间，核对票面和值机截止时间。','plane',null]
+]
+];
+const dayNotes=[
+'晚到入住请提前联系酒店。机票时间优先，入境和接机时间为估算。',
+'关键集合 07:00。看象晚了就缩短停留，登山遇湿滑按体力和光线折返。',
+'先缩短植物园，保留 17:45 佛牙寺排队时间。',
+'Damro / Pedro 二选一，晚餐后确认火车票与司机接站。',
+'火车为待确认方案。晚班延误时，九拱桥移至 D6 替换徒步。',
+'09:45 建议发车。今晚务必向船方确认元旦观鲸。',
+'返港可能到 14:00，下午顺延；停航不默认移到返程日。',
+'14:15 建议离开加勒，目标 17:00–18:00 到机场。'
+];
+const driverNotes=[
+'21:00 CMB arrival per ticket. Allow immigration and baggage until about 22:30, then drive to Aayu Lagoon.',
+'Depart Negombo at 07:00. Pinnawala around 09:30–11:00. Reach Pidurangala temple entrance at 15:15–16:00 for the hike. Pickup around 18:00, then Habarana hotel.',
+'Depart Habarana 08:30. Lunch 11:30. Peradeniya Gardens 12:30–15:00. Hotel 15:30, Kandy Lake 17:00, queue at the Tooth Temple 17:45 for the evening ceremony if confirmed.',
+'Depart Kandy 09:00. Damro tea stop 11:30–13:00, then lunch and hotel 14:30. Pedro can replace Damro. Confirm train tickets tonight.',
+'Train NOT confirmed. Preferred: leave hotel 07:45, Nanu Oya station 08:15 for proposed 09:00 train; Ella around 11:25. Take the bags by car and meet us at Ella. Alternative proposed 13:00 train: leave hotel 11:30, Ella around 15:20. If no suitable train, drive to Ella around 09:00. Nine Arch Bridge 15:00–17:00 if time allows.',
+'Start 06:45 for Little Adams Peak 07:00–08:30, or Nine Arch Bridge instead if postponed. Breakfast and checkout by 09:30. Depart Ella 09:45; optional Ravana Falls 15-minute stop. Lunch around 12:30, Mirissa arrival 15:00–16:15.',
+'Whale watching reference only: pickup 06:00 and departure 06:30, subject to operator confirmation. Return may be as late as 14:00. Coconut Tree Hill 15:30, Parrot Rock or beach 17:00. No automatic rebooking on January 2.',
+'Checkout Mirissa 08:30. Galle Fort 09:30–11:45, lighthouse 11:45–12:30, lunch 12:30–13:30. Depart Galle 14:15, aim to reach CMB 17:00–18:00 for the 22:00 flight per ticket.'
+];
+const scheduleSources=[
+[],
+[['园方日程','https://nationalzoo.gov.lk/pinnawala-elephant-orphanage/']],
+[['植物园','https://en.botanicgardens.gov.lk/service/royal-botanic-gardens-peradeniya/'],['佛牙寺资料','https://www.srilanka.travel/attractions/sri-dalada-maligawa-temple-of-the-tooth']],
+[],
+[['参考时刻表','https://www.slrailwayforum.com/timetables/nanuoya-to-ella'],['铁路订票','https://seatreservation.railway.gov.lk/mtktwebslr/']],
+[],
+[['船方返港说明','https://whalewatchingclub.com/whale-watching-mirissa.php']],
+[['机场出境建议','https://www.airport.lk/passenger_guide/departure_info/procedures']]
+];
+D.forEach((x,i)=>{x[8]=schedule[i];x[7]=dayNotes[i]});
+
 const paths={plane:'M2 13l8-3V4q2-5 4 0v6l8 3v2l-8-1v5l3 2v1l-5-1-5 1v-1l3-2v-5l-8 1Z',car:'M3 17V10l3-6h12l3 6v7H3Zm0-7h18M6 14h2m8 0h2M5 17v3m14-3v3',pin:'M20 10q0 5-8 12-8-7-8-12a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',bed:'M2 19V5m0 11h20v3m0-3v-5q0-2-3-2h-8v7m-9-3h9M5 9a2 2 0 1 1 4 0 2 2 0 1 1-4 0',hill:'M1 20 10 4l5 9 3-5 5 12ZM7 10l3 2 3-2',leaf:'M4 17Q0 5 21 3q1 21-17 14Zm-2 5 13-13',train:'M5 17V5q0-3 7-3t7 3v12H5Zm0-7h14M8 14h1m6 0h1M8 17l-4 5m12-5 4 5',boat:'M2 13l10-4 10 4-4 6H6ZM6 11V5h12v6M12 5V2M4 22h16',map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17',cash:'M21 8H4a2 2 0 0 1 0-4h14v4M2 6v13q0 2 2 2h17V8m0 5h-6v4h6',bag:'M4 7h16v14H4ZM9 7V3h6v4M8 12v4m8-4v4',go:'M3 10 21 3l-7 18-3-8Z',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2'}
 const I=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="'+paths[k]+'"/></svg>', $=q=>document.querySelector(q),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),dt=i=>i<6?'12/'+(26+i):'01/0'+(i-5),local=()=>new Date(Date.now()+19800000).toISOString(),today=()=>Math.floor((Date.parse(local().slice(0,10))-Date.UTC(2026,11,26))/86400000),B=(t,f,c='soft')=>'<button type="button" class="'+c+'" onclick="'+f+'">'+t+'</button>',link=(t,u)=>'<a target="_blank" rel="noopener" href="'+u+'">'+t+'</a>',map=q=>'<button type="button" class="mapBtn" data-place="'+esc(q)+'" onclick="maps(this.dataset.place)">'+I('go')+' 地图</button>' ,box=(s,c='')=>'<section class="box '+c+'">'+s+'</section>',row=(a,b)=>'<div class="row"><div>'+a+'</div>'+b+'</div>',dlg=$('dialog'),join=a=>a.join('')
 let page=0,d=Math.max(0,Math.min(7,today())),state={names:['我','伙伴 B','伙伴 C','伙伴 D'],list:[],checks:{},notes:{},phone:'',rates:{}},timer
@@ -108,10 +206,10 @@ function credit(id){const [n,a,l,u,f]=photos[id];return '<div class="credit">'+n
 function photo(id){return '<button type="button" class="snapshot" onclick="zoomPhoto('+id+')"><img loading="lazy" decoding="async" alt="'+photos[id][0]+'" src="'+photoURLs[id]+'"><span>查看大图 ↗</span></button>'+credit(id)}
 function zoomPhoto(id){let v=$('#viewer');v.innerHTML=row('<b>'+photos[id][0]+'</b>',B('✕','this.closest(&quot;dialog&quot;).close()','compact'))+'<img src="'+photoURLs[id]+'" alt="'+photos[id][0]+'">'+credit(id)+'<small>Wikimedia Commons · 已缩放并转为 WebP，点摄影者名称查看原作。</small>';v.showModal()}
 function guide(j){
- const g=guides[d][j];if(!g)return ''
+ const index=D[d][8][j][5];const g=index==null?null:guides[d][index];if(!g)return ''
  const [i,h,txt,price,total,url,kind]=g
  const label=total?price+' / 人':price
- return '<details class="guide"><summary>图文介绍<span>'+label+'</span></summary><section>'+photo(({'4-1':16,'5-2':17,'6-2':18,'7-1':19})[d+'-'+j]??i)+'<h3>'+h+'</h3><p>'+txt+'</p><div class="fare">'+(kind||'费用说明')+' · '+label+(total?'<br>四位成人合计 '+price.slice(0,3)+' '+total:'')+'</div><small>2026 年 12 月整理 · 按普通外籍成人估算，实际以当天公告或订单为准。</small>'+(url?link('查看'+(kind||'相关资料')+' ↗',url):'')+'</section></details>'
+ return '<details class="guide"><summary>图文介绍<span>'+label+'</span></summary><section>'+photo(({'4-1':16,'5-2':17,'6-2':18,'7-1':19})[d+'-'+index]??i)+'<h3>'+h+'</h3><p>'+txt+'</p><div class="fare">'+(kind||'费用说明')+' · '+label+(total?'<br>四位成人合计 '+price.slice(0,3)+' '+total:'')+'</div><small>2026 年 12 月整理 · 按普通外籍成人估算，实际以当天公告或订单为准。</small>'+(url?link('查看'+(kind||'相关资料')+' ↗',url):'')+'</section></details>'
 }
 const providers={google:'谷歌地图',apple:'苹果地图',amap:'高德地图'}
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
@@ -135,9 +233,9 @@ function maps(q){
 }
 function mapSettings(){return box('<h3>'+I('map')+' 常用地图</h3><select aria-label="常用地图" id="mapsPref" onchange="remember(this.value)"><option value="">每次询问</option>'+join(Object.entries(providers).map(([k,v])=>'<option value="'+k+'" '+(preferred===k?'selected':'')+'>'+v+'</option>'))+'</select><p>若未安装对应 App 或搜索无结果，可切回每次询问。</p>')}
 
-function trip(){let x=D[d];return '<div class="hero"><div class="cap">SRI LANKA　 /　 08 DAYS</div><h1>斯里兰卡</h1>2026.12.26 — 2027.01.02<br>'+B(I('map')+' 八日路线　↗','overview()','')+'</div><div class="days">'+join(D.map((v,i)=>B('<span>'+dt(i)+' 周'+'六日一二三四五六'[i]+'</span><b>'+(i===3?'努沃勒':v[0])+'</b>','choose('+i+')',i===d?'on':'')))+'</div><div class="grid"><div>'+box(row('<h2>'+x[0]+'</h2>','<span class="tag">DAY 0'+(d+1)+'　/　08</span>')+'<div class="route">'+I('car')+' '+x[2]+'</div>'+join(x[8].map(([t,n,q,p,k],j)=>'<div class="line"><div class="dot">'+I(k)+'</div>'+row('<small>'+t+'</small><br><b>'+n+'</b>',map(q))+'<p>'+p+'</p>'+guide(j)+'</div>'))+B(I('car')+' 给司机看英文路线','driver()','soft fill'))+'</div><div>'+(d<7?stay(d):'')+box('<h3>'+I('sun')+' '+x[6]+'</h3><p>'+x[7]+'</p>','warm')+box('<h3>行程调整与备忘'+(team?' · 小组共享':'')+'</h3><textarea maxlength="1200" onchange="shareNote(this.value)" placeholder="集合时间、车牌、临时变动…" oninput="if(!team){state.notes[d]=this.value;save()}">'+esc(state.notes[d]||'')+'</textarea>')+'</div></div>'}
+function trip(){let x=D[d];return '<div class="hero"><div class="cap">SRI LANKA　 /　 08 DAYS</div><h1>斯里兰卡</h1>2026.12.26 — 2027.01.02<br>'+B(I('map')+' 八日路线　↗','overview()','')+'</div><div class="days">'+join(D.map((v,i)=>B('<span>'+dt(i)+' 周'+'六日一二三四五六'[i]+'</span><b>'+(i===3?'努沃勒':v[0])+'</b>','choose('+i+')',i===d?'on':'')))+'</div><div class="grid"><div>'+box(row('<h2>'+x[0]+'</h2>','<span class="tag">DAY 0'+(d+1)+'　/　08</span>')+'<div class="timeNote">斯里兰卡当地时间 · 比北京时间慢 2 小时 30 分<br><small>未特别标注均为建议时间，车程为估算；航班按机票，火车和观鲸按最终确认。</small></div>'+'<div class="route">'+I('car')+' '+x[2]+'</div>'+join(x[8].map(([t,n,q,p,k],j)=>'<div class="line"><div class="dot">'+I(k)+'</div>'+row('<small>'+t+'</small><br><b>'+n+'</b>',map(q))+'<p>'+p+'</p>'+guide(j)+'</div>'))+B(I('car')+' 给司机看英文路线','driver()','soft fill'))+'</div><div>'+(d<7?stay(d):'')+box('<h3>当天执行重点</h3><p>'+dayNotes[d]+'</p>'+join(scheduleSources[d].map(([n,u])=>link(n+' ↗',u))))+box('<h3>'+I('sun')+' '+x[6]+'</h3><p>'+dayNotes[d]+'</p>','warm')+box('<h3>行程调整与备忘'+(team?' · 小组共享':'')+'</h3><textarea maxlength="1200" onchange="shareNote(this.value)" placeholder="集合时间、车牌、临时变动…" oninput="if(!team){state.notes[d]=this.value;save()}">'+esc(state.notes[d]||'')+'</textarea>')+'</div></div>'}
 function overview(){modal('8 天 7 晚 · 四人包车',join(D.map((x,i)=>B('<b>'+dt(i)+'　'+x[0]+'</b><br><small>'+x[8].map(a=>a[1]).join(' · ')+'</small>','dlg.close();choose('+i+')','item stack'))))}
-function driver(){let x=D[d];modal('Driver’s itinerary','<h2>'+dt(d)+' · '+x[1]+'</h2><p>4 passengers · Please confirm pickup time and location.</p>'+join(x[8].map((a,i)=>row('<b>'+(i+1)+'. '+a[2]+'</b>',map(a[2]))))+'<p>'+(d===1?'Please drop us at the Pidurangala Rock temple entrance by 4 pm, not the Sigiriya ticket office. We will meet you at the same entrance after the hike.':d===4?'Please take our bags to Ella and meet us at the station.':d===7?'Leave Galle at 15:30 for CMB. Flight at 22:00.':d===0?'Arrival at CMB at 21:00.':'')+'</p>'+(x[3]?'<b>Stay · '+x[3]+'</b>':''))}
+function driver(){let x=D[d];modal('Driver’s itinerary','<h2>'+dt(d)+' · '+x[1]+'</h2><p>All times are Sri Lanka local time. Suggested schedule, subject to tickets and road conditions. 4 passengers.</p><p style="font-size:16px">'+driverNotes[d]+'</p>'+join(x[8].filter(a=>a[2]).map((a,i)=>row('<b>'+a[2]+'</b>',map(a[2]))))+(x[3]?'<b>Stay · '+x[3]+'</b>':''))}
 function choose(i){
  d=i;render()
  if(matchMedia('(max-width:780px), (max-height:500px) and (max-width:960px)').matches){
