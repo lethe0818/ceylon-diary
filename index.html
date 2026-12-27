@@ -56,6 +56,19 @@ dialog form .row label{display:flex;align-items:center;gap:5px;min-height:44px;b
 .routePlot .routePoint{position:absolute;transform:translate(-50%,-50%);width:32px;min-height:32px;min-width:32px;height:32px;padding:0;border-radius:50%;background:#fdfaf0;border:2px solid #267057;color:#184f41;font-weight:700}
 .routePoint.current{background:#20604e;color:#fff}.routeDays{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}.routeDays button{display:block;text-align:left}
 @media(max-width:780px){.todayHero{padding:16px 15px;border-radius:17px}.todayHero h2{font-size:20px}.todayHero strong{font-size:20px}.routePlot .routePoint{width:27px;min-width:27px;height:27px;min-height:27px}}
+
+.dark button.personal{background:#ffffff15;border:1px solid #ffffff50;color:white}
+.people,.totals{display:grid;gap:5px;grid-template-columns:repeat(4,minmax(0,1fr));margin:8px 0 14px}
+.people button,.totals button{padding:6px 3px;overflow-wrap:anywhere;min-height:44px}
+.people button:not(.on){background:#edf3ee}
+.totals{grid-template-columns:1fr 1fr;margin:14px 0}
+.totals button{display:block;color:#48645b;border:1px solid #e4e9e4}
+.totals button[aria-pressed=true]{background:#edf6ee;border-color:#49816e;color:#125b50}
+.totals b{display:block;font-size:18px}
+.net{background:#164e47;color:white;border-radius:16px;padding:15px 17px}
+.net strong{display:block;font:32px Georgia;margin-top:4px}
+.net small{color:#d9ebe1}
+.personalList .row{align-items:start}.personalList span{text-align:right;flex-shrink:0;max-width:46%}
 </style>
 <header><strong id="logo"></strong><small id="clock"></small></header><main></main><nav aria-label="旅行工具"></nav><dialog></dialog><dialog id="viewer"></dialog><dialog id="picker"></dialog><div role="status" id="toast"></div>
 <script>
@@ -264,12 +277,23 @@ function choose(i){
 function go(i){page=i;render();scrollTo(0,0)}
 function render(){$('nav').innerHTML=join(['行程','住宿','账本','随身'].map((n,i)=>B(I(['map','bed','cash','bag'][i])+n,'go('+i+')',page===i?'on':'')));$('main').innerHTML=[trip,()=>'<h2>七晚住宿</h2><p>订单截图记录 · 请核对订单地址。填写入口坐标后，谷歌和苹果会按坐标打开。</p><div class="grid"><div>'+[0,1,2,3].map(stay).join('')+'</div><div>'+[4,5,6].map(stay).join('')+'</div></div>',ledger,kit][page]();if(!page){let a=$('.days .on');$('.days').scrollLeft=a.getBoundingClientRect().left-innerWidth/2+a.offsetWidth/2; a.setAttribute("aria-current","date")}}
 const money=c=>'¥'+(c/100).toFixed(2),N=i=>esc(state.names[i]),sum=()=>state.list.reduce((a,x)=>a+x.c,0)
-let pair=false
-function ledger(){let bal=[0,0,0,0],paid=[...bal];for(let x of state.list){paid[x.p]+=x.c;bal[x.p]+=x.c;x.w.forEach((j,k)=>bal[j]-=Math.floor(x.c/x.w.length)+(k<x.c%x.w.length?1:0))}
-let v=pair?[bal[0],bal[1],bal[2]+bal[3]]:[...bal],out='',nameOf=i=>pair&&i===2?N(2)+' + '+N(3):N(i)
-while(v.some(x=>x<0)){let a=v.indexOf(Math.min(...v)),b=v.indexOf(Math.max(...v)),c=Math.min(-v[a],v[b]);out+=row(nameOf(a)+' → '+nameOf(b),'<b>'+money(c)+'</b>');v[a]+=c;v[b]-=c}
-return banner()+'<div class="grid"><div>'+box('<small>四人旅行总支出 · 人民币</small><div class="amount">'+money(sum())+'</div>'+B('＋ 记一笔','edit()','fill'),'dark')+box(row('<h3>分摊明细</h3>',B('设置成员','members()'))+'<p>成员 / 已垫付 / 应承担</p>'+join(bal.map((b,i)=>row(N(i),'<span>'+money(paid[i])+'　 /　'+money(paid[i]-b)+'</span>')))+'<hr style="border:0;margin:20px"><h3>建议转账</h3><label><input type="checkbox" '+(pair?'checked':'')+' onchange="pair=this.checked;render()"> 合并情侣结算（'+N(2)+'、'+N(3)+'）</label><br>'+(out||'已平账'))+'</div><div>'+box('<h3>全部支出 · '+state.list.length+' 笔</h3><p>点记录可修改或删除。'+(team?'联网时实时更新，待传账目自动重试。相同记录以最后到达的修改为准。':'本机保存。点上方开启四人共享。')+'</p>'+join(state.list.map((x,i)=>B(row('<b>'+esc(x.t)+(isPhoto(x.pic)?' · 有小票':'')+'</b><br><small>'+recordedDate(x)+' · '+N(x.p)+' 付 · '+x.w.map(N).join('、')+' 分摊</small>','<span>'+money(x.c)+'<br><small>'+x.a+' '+x.u+'</small></span>'),'edit('+i+')','item stack'))))+'</div></div>'}
-function members(){modal('四位旅伴','<p>将情侣填在第 3、4 位。改名会同步更新历史账目。</p><form>'+join(state.names.map((n,i)=>'<label>成员 '+(i+1)+'<input required maxlength="12" value="'+N(i)+'"></label>'))+'<button class="primary">保存</button></form>');$('form').onsubmit=e=>{e.preventDefault();let a=[...dlg.querySelectorAll('input')].map(i=>i.value.trim());if(a.includes('')||new Set(a).size<4)return alert('请使用四个不同的昵称');if(team)enqueue('names',a);else{state.names=a;save()}dlg.close();render()}}
+
+function portion(x,k){return Math.floor(x.c/x.w.length)+(k<x.c%x.w.length?1:0)}
+function personalBill(i=team?.seat??0,mode=0){
+ const rows=state.list.filter(x=>mode?x.p===i:x.w.includes(i)).sort((a,b)=>billDate(b).localeCompare(billDate(a)))
+ const share=x=>x.w.includes(i)?portion(x,x.w.indexOf(i)):0
+ const spent=state.list.reduce((s,x)=>s+share(x),0),paid=state.list.reduce((s,x)=>s+(x.p===i?x.c:0),0),net=paid-spent
+ const tab=(s,j,m,on)=>'<button type="button" aria-pressed="'+on+'" class="'+(on?'on':'')+'" onclick="personalBill('+j+','+m+')">'+s+'</button>'
+ const people=join(state.names.map((n,j)=>tab(N(j),j,mode,j===i)))
+ const totals=join(['个人消费','已垫付'].map((n,m)=>tab(n+'<b>'+money(m?paid:spent)+'</b>',i,m,m===mode)))
+ const items=join(rows.map(x=>'<div class="item">'+row('<b>'+esc(x.t)+'</b><br><small>'+recordedDate(x)+' · '+N(x.p)+' 付 · '+x.w.length+' 人分摊</small>','<span><b>'+money(mode?x.c:share(x))+'</b><br><small>'+(mode?'个人承担 '+money(share(x)):'整笔 '+esc(x.a)+' '+esc(x.u))+'</small></span>')+'</div>'))
+ modal('个人账单','<div class="people">'+people+'</div><div class="net">'+N(i)+' · '+(net>0?'应收':net<0?'应付':'已平账')+'<strong>'+money(Math.abs(net))+'</strong><small>已垫付 − 个人消费 · 按个人计算</small></div><div class="totals">'+totals+'</div><div class="personalList"><b>'+(mode?'垫付':'消费')+'明细 · '+rows.length+' 笔</b>'+(items||'<p>暂无相关记录</p>')+'</div>')
+}
+function ledger(){let bal=[0,0,0,0],paid=[...bal];for(let x of state.list){paid[x.p]+=x.c;bal[x.p]+=x.c;x.w.forEach((j,k)=>bal[j]-=portion(x,k))}
+let v=[...bal],out=''
+while(v.some(x=>x<0)){let a=v.indexOf(Math.min(...v)),b=v.indexOf(Math.max(...v)),c=Math.min(-v[a],v[b]);out+=row(N(a)+' → '+N(b),'<b>'+money(c)+'</b>');v[a]+=c;v[b]-=c}
+return banner()+'<div class="grid"><div>'+box('<small>四人旅行总支出 · 人民币</small><div class="amount">'+money(sum())+'</div>'+'<div class="row">'+B('＋ 记一笔','edit()','fill')+B('个人账单','personalBill()','fill personal')+'</div>','dark')+box(row('<h3>分摊明细</h3>',B('设置成员','members()'))+'<p>成员 / 已垫付 / 应承担</p>'+join(bal.map((b,i)=>row(N(i),'<span>'+money(paid[i])+'　 /　'+money(paid[i]-b)+'</span>')))+'<hr style="border:0;margin:20px"><h3>建议转账</h3>'+(out||'已平账'))+'</div><div>'+box('<h3>全部支出 · '+state.list.length+' 笔</h3><p>点记录可修改或删除。'+(team?'联网时实时更新，待传账目自动重试。相同记录以最后到达的修改为准。':'本机保存。点上方开启四人共享。')+'</p>'+join(state.list.map((x,i)=>B(row('<b>'+esc(x.t)+(isPhoto(x.pic)?' · 有小票':'')+'</b><br><small>'+recordedDate(x)+' · '+N(x.p)+' 付 · '+x.w.map(N).join('、')+' 分摊</small>','<span>'+money(x.c)+'<br><small>'+x.a+' '+x.u+'</small></span>'),'edit('+i+')','item stack'))))+'</div></div>'}
+function members(){modal('四位旅伴','<p>改名会同步更新历史账目。</p><form>'+join(state.names.map((n,i)=>'<label>成员 '+(i+1)+'<input required maxlength="12" value="'+N(i)+'"></label>'))+'<button class="primary">保存</button></form>');$('form').onsubmit=e=>{e.preventDefault();let a=[...dlg.querySelectorAll('input')].map(i=>i.value.trim());if(a.includes('')||new Set(a).size<4)return alert('请使用四个不同的昵称');if(team)enqueue('names',a);else{state.names=a;save()}dlg.close();render()}}
 function edit(i=-1){let x=state.list[i]||{t:'',a:'',u:'LKR',p:team?.seat??0,date:local().slice(0,10),w:[0,1,2,3]},opt=(a,z)=>join(a.map((n,j)=>'<option value="'+j+'" '+(z===j?'selected':'')+'>'+esc(n)+'</option>'))
 modal(i<0?'新增支出':'编辑支出','<form>'+(i<0?'<details class="billPreview" id="voiceBill"><summary>语音记账</summary><label>说一句或输入一句<input id="voiceBillWords" type="text" maxlength="160" placeholder="椰子两百卢比，我付，四个人平摊"></label><div class="toolRow"><button type="button" id="voiceBillStart">开始说话</button><button type="button" id="voiceBillApply">识别这句话</button></div><small id="voiceBillStatus" aria-live="polite">语音由浏览器识别。识别后先核对，再保存。</small></details>':'')+'<input id="title" required maxlength="48" placeholder="花在哪儿？如包车尾款" value="'+esc(x.t)+'"><div class="row"><input id="amt" required type="number" step=".01" min=".01" max="100000000" inputmode="decimal" placeholder="金额" value="'+x.a+'"><select id="unit">'+['LKR','CNY','USD'].map(u=>'<option '+(u===x.u?'selected':'')+'>'+u+'</option>').join('')+'</select></div><div id="rateInfo" class="billPreview" aria-live="polite"></div><label>消费日期 · 斯里兰卡当地<input id="day" type="date" required value="'+billDate(x)+'"></label><label>谁垫付<select id="payer">'+opt(state.names,x.p)+'</select></label><div>谁分摊 · 勾选的人均分</div><div class="row">'+B('四人','selectRoom(2)')+B('1、2 号房客','selectRoom(0)')+B('3、4 号房客','selectRoom(1)')+'</div><div class="row" style="flex-wrap:wrap">'+join(state.names.map((n,j)=>'<label><input type="checkbox" value="'+j+'" '+(x.w.includes(j)?'checked':'')+'>'+N(j)+'</label>'))+'</div><details><summary>小票照片 · '+(isPhoto(x.pic)?'已附照片':'可选')+'</summary><small>照片会压缩。共享模式下全组可见，历史版本会保留，请先遮住敏感信息。</small><input type="file" accept="image/*" onchange="pickPhoto(this)"></details><div id="receipt"></div><div id="billPreview" class="billPreview" aria-live="polite"></div><button class="primary">保存账目</button>'+(i>=0?B('删除记录','removeBill('+i+')','warm'):'')+'</form>')
 attachPhoto(x.pic)
