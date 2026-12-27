@@ -271,15 +271,29 @@ while(v.some(x=>x<0)){let a=v.indexOf(Math.min(...v)),b=v.indexOf(Math.max(...v)
 return banner()+'<div class="grid"><div>'+box('<small>四人旅行总支出 · 人民币</small><div class="amount">'+money(sum())+'</div>'+B('＋ 记一笔','edit()','fill'),'dark')+box(row('<h3>分摊明细</h3>',B('设置成员','members()'))+'<p>成员 / 已垫付 / 应承担</p>'+join(bal.map((b,i)=>row(N(i),'<span>'+money(paid[i])+'　 /　'+money(paid[i]-b)+'</span>')))+'<hr style="border:0;margin:20px"><h3>建议转账</h3><label><input type="checkbox" '+(pair?'checked':'')+' onchange="pair=this.checked;render()"> 合并情侣结算（'+N(2)+'、'+N(3)+'）</label><br>'+(out||'已平账'))+'</div><div>'+box('<h3>全部支出 · '+state.list.length+' 笔</h3><p>点记录可修改或删除。'+(team?'联网时实时更新，待传账目自动重试。相同记录以最后到达的修改为准。':'本机保存。点上方开启四人共享。')+'</p>'+join(state.list.map((x,i)=>B(row('<b>'+esc(x.t)+(isPhoto(x.pic)?' · 有小票':'')+'</b><br><small>'+recordedDate(x)+' · '+N(x.p)+' 付 · '+x.w.map(N).join('、')+' 分摊</small>','<span>'+money(x.c)+'<br><small>'+x.a+' '+x.u+'</small></span>'),'edit('+i+')','item stack'))))+'</div></div>'}
 function members(){modal('四位旅伴','<p>将情侣填在第 3、4 位。改名会同步更新历史账目。</p><form>'+join(state.names.map((n,i)=>'<label>成员 '+(i+1)+'<input required maxlength="12" value="'+N(i)+'"></label>'))+'<button class="primary">保存</button></form>');$('form').onsubmit=e=>{e.preventDefault();let a=[...dlg.querySelectorAll('input')].map(i=>i.value.trim());if(a.includes('')||new Set(a).size<4)return alert('请使用四个不同的昵称');if(team)enqueue('names',a);else{state.names=a;save()}dlg.close();render()}}
 function edit(i=-1){let x=state.list[i]||{t:'',a:'',u:'LKR',p:team?.seat??0,date:local().slice(0,10),w:[0,1,2,3]},opt=(a,z)=>join(a.map((n,j)=>'<option value="'+j+'" '+(z===j?'selected':'')+'>'+esc(n)+'</option>'))
-modal(i<0?'新增支出':'编辑支出','<form><input id="title" required maxlength="48" placeholder="花在哪儿？如包车尾款" value="'+esc(x.t)+'"><div class="row"><input id="amt" required type="number" step=".01" min=".01" max="100000000" inputmode="decimal" placeholder="金额" value="'+x.a+'"><select id="unit">'+['LKR','CNY','USD'].map(u=>'<option '+(u===x.u?'selected':'')+'>'+u+'</option>').join('')+'</select></div><label>1 人民币兑换多少所选货币<input id="rate" required type="number" min=".0001" max="100000" step="any" inputmode="decimal" placeholder="填实际换汇比例"></label><label>消费日期 · 斯里兰卡当地<input id="day" type="date" required value="'+billDate(x)+'"></label><label>谁垫付<select id="payer">'+opt(state.names,x.p)+'</select></label><div>谁分摊 · 勾选的人均分</div><div class="row">'+B('四人','selectRoom(2)')+B('1、2 号房客','selectRoom(0)')+B('3、4 号房客','selectRoom(1)')+'</div><div class="row" style="flex-wrap:wrap">'+join(state.names.map((n,j)=>'<label><input type="checkbox" value="'+j+'" '+(x.w.includes(j)?'checked':'')+'>'+N(j)+'</label>'))+'</div><details><summary>小票照片 · '+(isPhoto(x.pic)?'已附照片':'可选')+'</summary><small>照片会压缩。共享模式下全组可见，历史版本会保留，请先遮住敏感信息。</small><input type="file" accept="image/*" onchange="pickPhoto(this)"></details><div id="receipt"></div><div id="billPreview" class="billPreview" aria-live="polite"></div><button class="primary">保存账目</button>'+(i>=0?B('删除记录','removeBill('+i+')','warm'):'')+'</form>')
-attachPhoto(x.pic);let u=$('#unit'),r=$('#rate');u.onchange=()=>{r.readOnly=u.value==='CNY';r.value=getBillRate(u.value,x);billPreview()};u.onchange();$('form').addEventListener('input',billPreview)
-$('form').onsubmit=e=>{
+modal(i<0?'新增支出':'编辑支出','<form><input id="title" required maxlength="48" placeholder="花在哪儿？如包车尾款" value="'+esc(x.t)+'"><div class="row"><input id="amt" required type="number" step=".01" min=".01" max="100000000" inputmode="decimal" placeholder="金额" value="'+x.a+'"><select id="unit">'+['LKR','CNY','USD'].map(u=>'<option '+(u===x.u?'selected':'')+'>'+u+'</option>').join('')+'</select></div><div id="rateInfo" class="billPreview" aria-live="polite"></div><label>消费日期 · 斯里兰卡当地<input id="day" type="date" required value="'+billDate(x)+'"></label><label>谁垫付<select id="payer">'+opt(state.names,x.p)+'</select></label><div>谁分摊 · 勾选的人均分</div><div class="row">'+B('四人','selectRoom(2)')+B('1、2 号房客','selectRoom(0)')+B('3、4 号房客','selectRoom(1)')+'</div><div class="row" style="flex-wrap:wrap">'+join(state.names.map((n,j)=>'<label><input type="checkbox" value="'+j+'" '+(x.w.includes(j)?'checked':'')+'>'+N(j)+'</label>'))+'</div><details><summary>小票照片 · '+(isPhoto(x.pic)?'已附照片':'可选')+'</summary><small>照片会压缩。共享模式下全组可见，历史版本会保留，请先遮住敏感信息。</small><input type="file" accept="image/*" onchange="pickPhoto(this)"></details><div id="receipt"></div><div id="billPreview" class="billPreview" aria-live="polite"></div><button class="primary">保存账目</button>'+(i>=0?B('删除记录','removeBill('+i+')','warm'):'')+'</form>')
+attachPhoto(x.pic)
+const form=dlg.querySelector('form'), u=form.querySelector('#unit'), rateInfo=form.querySelector('#rateInfo')
+const updateRate=()=>{
+ if(!dlg.open||!form.isConnected)return
+ const quote=billQuote(u.value,x)
+ form.dataset.rate=quote.rate
+ rateInfo.innerHTML=quote.label
+ billPreview()
+}
+const refreshRate=()=>{
+ updateRate()
+ if(u.value!=='CNY'&&!billQuote(u.value,x).saved)refreshBillRates().then(updateRate)
+}
+u.onchange=refreshRate
+form.addEventListener('input',billPreview)
+refreshRate()
+form.onsubmit=e=>{
  e.preventDefault()
- const {selected:w,amount:a,rate,cents:c}=billValues(),t=$('#title').value.trim(),date=$('#day').value
+ const {selected:w,amount:a,rate,cents:converted}=billValues(),t=$('#title').value.trim(),date=$('#day').value
+ const c=u.value===x.u&&a===x.a&&rate===x.r?x.c:converted
  if(!w.length||!t||!Number.isSafeInteger(c)||c<=0||!date){ $('#billPreview').textContent='请检查用途、日期、分摊人和换算金额';return }
  const b={pic:$('#receipt img')?.src||null,w,a,c,t,u:u.value,r:rate,d:billIndex(date),date,p:+$('#payer').value}
- localState.rates??={}
- if(i<0||!localState.rates[b.u]||x.r!==b.r||x.u!==b.u)localState.rates[b.u]=b.r
  if(team){enqueue('bill'+(i<0?uid():x.id),b)}
  else{if(i<0)state.list.unshift(b);else state.list[i]=b;save()}
  dlg.close();render()
@@ -584,11 +598,62 @@ const tripOrigin = Date.UTC(2026,11,26);
 const billDate = b => /^\d{4}-\d{2}-\d{2}$/.test(b.date||'')?b.date:new Date(tripOrigin+b.d*86400000).toISOString().slice(0,10);
 const recordedDate = b => billDate(b).slice(5).replace('-','/');
 const billIndex = date => Math.max(0,Math.min(7,Math.round((Date.parse(date)-tripOrigin)/86400000)));
-const getBillRate=(currency,x)=>currency==='CNY'?1:(x.u===currency&&x.r>0?x.r:localState.rates?.[currency]||'');
+const billRateKey='ceylon26.exchange.v1';
+const builtInBillRates={"updated":1798329751000,"next":1798416781000,"rates":{"LKR":49.8446,"USD":0.14947}};
+const rateDate=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Colombo',month:'numeric',day:'numeric'});
+let billRates=builtInBillRates, ratesFromDevice=false, rateRequest, rateRetryAt=0;
+try{
+  const cached=JSON.parse(localStorage.getItem(billRateKey));
+  if(validBillRates(cached)&&cached.updated>=billRates.updated){
+    billRates=cached;
+    ratesFromDevice=true;
+  }
+}catch{}
+function validBillRates(data){
+  return data&&Number.isFinite(data.updated)&&Number.isFinite(data.next)&&data.next>data.updated&&
+    ['LKR','USD'].every(code=>Number.isFinite(data.rates?.[code])&&data.rates[code]>0);
+}
+function refreshBillRates(){
+  if(rateRequest)return rateRequest;
+  const now=Date.now();
+  if(navigator.onLine===false||now<rateRetryAt||(ratesFromDevice&&now<billRates.next))return Promise.resolve();
+  rateRequest=(async()=>{
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),4500);
+    try{
+      const response=await fetch('https://open.er-api.com/v6/latest/CNY',{signal:controller.signal,credentials:'omit',cache:'no-cache'});
+      if(!response.ok)throw Error('Exchange rates unavailable');
+      const data=await response.json();
+      const quote={updated:data.time_last_update_unix*1000,next:data.time_next_update_unix*1000,rates:{LKR:data.rates?.LKR,USD:data.rates?.USD}};
+      if(data.result!=='success'||data.base_code!=='CNY'||!validBillRates(quote)||quote.updated<billRates.updated)throw Error('Invalid rates');
+      billRates=quote;
+      ratesFromDevice=true;
+      try{localStorage.setItem(billRateKey,JSON.stringify(quote))}catch{}
+    }catch{
+      rateRetryAt=Date.now()+60000;
+    }finally{
+      clearTimeout(timeout);
+    }
+  })().finally(()=>{rateRequest=null});
+  return rateRequest;
+}
+function billQuote(currency,bill){
+  if(currency==='CNY')return {rate:1,label:'人民币 · 无需换算',saved:true};
+  const saved=bill.u===currency&&Number.isFinite(bill.r)&&bill.r>0;
+  const rate=saved?bill.r:billRates.rates[currency];
+  const source=navigator.onLine===false||!ratesFromDevice||Date.now()>=billRates.next?'备用汇率':'自动汇率';
+  const detail=saved?'原账目汇率':source+' · '+rateDate.format(billRates.updated)+'更新 · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a>';
+  return {rate,saved,label:'<div>1 CNY ≈ '+rate.toLocaleString('zh-CN',{maximumFractionDigits:6})+' '+currency+'</div><small>'+detail+'</small>'};
+}
+window.addEventListener('online',()=>{
+  rateRetryAt=0;
+  refreshBillRates().then(()=>{if(dlg.open)$('#unit')?.onchange?.()});
+});
+
 const splitCents=(c,w)=>w.map((person,i)=>[person,Math.floor(c/w.length)+(i<c%w.length?1:0)]);
 function billValues() {
   const selected=[...dlg.querySelectorAll('input[type=checkbox]:checked')].map(n=>+n.value);
-  const amount=Number($('#amt').value),rate=Number($('#rate').value);
+  const amount=Number($('#amt').value),rate=Number(dlg.querySelector('form').dataset.rate);
   const cents=rate>0&&amount>0?Math.round(amount/rate*100):0;
   return {selected,amount,rate,cents};
 }
@@ -596,7 +661,7 @@ function billPreview(){
   const el=$('#billPreview');if(!el)return;
   const {selected,cents}=billValues();
   const status=team?'四人共享 · '+(!navigator.onLine?'离线，保存后待同步':team.queue.length?'已有 '+team.queue.length+' 笔待同步':'保存后同步'):'本机账本 · 仅当前设备';
-  el.innerHTML='<small>'+status+'</small>'+(cents>0&&selected.length?'<strong>'+money(cents)+'</strong><div>'+splitCents(cents,selected).map(([person,part])=>N(person)+' '+money(part)).join('　')+'</div>':'<p>填写金额、换汇比例并选择分摊成员后预览。</p>');
+  el.innerHTML='<small>'+status+'</small>'+(cents>0&&selected.length?'<strong>'+money(cents)+'</strong><div>'+splitCents(cents,selected).map(([person,part])=>N(person)+' '+money(part)).join('　')+'</div>':'<p>填写金额并选择分摊成员后预览。</p>');
 }
 let showCover=false;
 const alternative=(day,index)=>({3:[3],4:[5],6:[4]}[day]||[]).includes(index);
