@@ -271,7 +271,7 @@ while(v.some(x=>x<0)){let a=v.indexOf(Math.min(...v)),b=v.indexOf(Math.max(...v)
 return banner()+'<div class="grid"><div>'+box('<small>四人旅行总支出 · 人民币</small><div class="amount">'+money(sum())+'</div>'+B('＋ 记一笔','edit()','fill'),'dark')+box(row('<h3>分摊明细</h3>',B('设置成员','members()'))+'<p>成员 / 已垫付 / 应承担</p>'+join(bal.map((b,i)=>row(N(i),'<span>'+money(paid[i])+'　 /　'+money(paid[i]-b)+'</span>')))+'<hr style="border:0;margin:20px"><h3>建议转账</h3><label><input type="checkbox" '+(pair?'checked':'')+' onchange="pair=this.checked;render()"> 合并情侣结算（'+N(2)+'、'+N(3)+'）</label><br>'+(out||'已平账'))+'</div><div>'+box('<h3>全部支出 · '+state.list.length+' 笔</h3><p>点记录可修改或删除。'+(team?'联网时实时更新，待传账目自动重试。相同记录以最后到达的修改为准。':'本机保存。点上方开启四人共享。')+'</p>'+join(state.list.map((x,i)=>B(row('<b>'+esc(x.t)+(isPhoto(x.pic)?' · 有小票':'')+'</b><br><small>'+recordedDate(x)+' · '+N(x.p)+' 付 · '+x.w.map(N).join('、')+' 分摊</small>','<span>'+money(x.c)+'<br><small>'+x.a+' '+x.u+'</small></span>'),'edit('+i+')','item stack'))))+'</div></div>'}
 function members(){modal('四位旅伴','<p>将情侣填在第 3、4 位。改名会同步更新历史账目。</p><form>'+join(state.names.map((n,i)=>'<label>成员 '+(i+1)+'<input required maxlength="12" value="'+N(i)+'"></label>'))+'<button class="primary">保存</button></form>');$('form').onsubmit=e=>{e.preventDefault();let a=[...dlg.querySelectorAll('input')].map(i=>i.value.trim());if(a.includes('')||new Set(a).size<4)return alert('请使用四个不同的昵称');if(team)enqueue('names',a);else{state.names=a;save()}dlg.close();render()}}
 function edit(i=-1){let x=state.list[i]||{t:'',a:'',u:'LKR',p:team?.seat??0,date:local().slice(0,10),w:[0,1,2,3]},opt=(a,z)=>join(a.map((n,j)=>'<option value="'+j+'" '+(z===j?'selected':'')+'>'+esc(n)+'</option>'))
-modal(i<0?'新增支出':'编辑支出','<form><input id="title" required maxlength="48" placeholder="花在哪儿？如包车尾款" value="'+esc(x.t)+'"><div class="row"><input id="amt" required type="number" step=".01" min=".01" max="100000000" inputmode="decimal" placeholder="金额" value="'+x.a+'"><select id="unit">'+['LKR','CNY','USD'].map(u=>'<option '+(u===x.u?'selected':'')+'>'+u+'</option>').join('')+'</select></div><div id="rateInfo" class="billPreview" aria-live="polite"></div><label>消费日期 · 斯里兰卡当地<input id="day" type="date" required value="'+billDate(x)+'"></label><label>谁垫付<select id="payer">'+opt(state.names,x.p)+'</select></label><div>谁分摊 · 勾选的人均分</div><div class="row">'+B('四人','selectRoom(2)')+B('1、2 号房客','selectRoom(0)')+B('3、4 号房客','selectRoom(1)')+'</div><div class="row" style="flex-wrap:wrap">'+join(state.names.map((n,j)=>'<label><input type="checkbox" value="'+j+'" '+(x.w.includes(j)?'checked':'')+'>'+N(j)+'</label>'))+'</div><details><summary>小票照片 · '+(isPhoto(x.pic)?'已附照片':'可选')+'</summary><small>照片会压缩。共享模式下全组可见，历史版本会保留，请先遮住敏感信息。</small><input type="file" accept="image/*" onchange="pickPhoto(this)"></details><div id="receipt"></div><div id="billPreview" class="billPreview" aria-live="polite"></div><button class="primary">保存账目</button>'+(i>=0?B('删除记录','removeBill('+i+')','warm'):'')+'</form>')
+modal(i<0?'新增支出':'编辑支出','<form>'+(i<0?'<details class="billPreview" id="voiceBill"><summary>语音记账</summary><label>说一句或输入一句<input id="voiceBillWords" type="text" maxlength="160" placeholder="椰子两百卢比，我付，四个人平摊"></label><div class="toolRow"><button type="button" id="voiceBillStart">开始说话</button><button type="button" id="voiceBillApply">识别这句话</button></div><small id="voiceBillStatus" aria-live="polite">语音由浏览器识别。识别后先核对，再保存。</small></details>':'')+'<input id="title" required maxlength="48" placeholder="花在哪儿？如包车尾款" value="'+esc(x.t)+'"><div class="row"><input id="amt" required type="number" step=".01" min=".01" max="100000000" inputmode="decimal" placeholder="金额" value="'+x.a+'"><select id="unit">'+['LKR','CNY','USD'].map(u=>'<option '+(u===x.u?'selected':'')+'>'+u+'</option>').join('')+'</select></div><div id="rateInfo" class="billPreview" aria-live="polite"></div><label>消费日期 · 斯里兰卡当地<input id="day" type="date" required value="'+billDate(x)+'"></label><label>谁垫付<select id="payer">'+opt(state.names,x.p)+'</select></label><div>谁分摊 · 勾选的人均分</div><div class="row">'+B('四人','selectRoom(2)')+B('1、2 号房客','selectRoom(0)')+B('3、4 号房客','selectRoom(1)')+'</div><div class="row" style="flex-wrap:wrap">'+join(state.names.map((n,j)=>'<label><input type="checkbox" value="'+j+'" '+(x.w.includes(j)?'checked':'')+'>'+N(j)+'</label>'))+'</div><details><summary>小票照片 · '+(isPhoto(x.pic)?'已附照片':'可选')+'</summary><small>照片会压缩。共享模式下全组可见，历史版本会保留，请先遮住敏感信息。</small><input type="file" accept="image/*" onchange="pickPhoto(this)"></details><div id="receipt"></div><div id="billPreview" class="billPreview" aria-live="polite"></div><button class="primary">保存账目</button>'+(i>=0?B('删除记录','removeBill('+i+')','warm'):'')+'</form>')
 attachPhoto(x.pic)
 const form=dlg.querySelector('form'), u=form.querySelector('#unit'), rateInfo=form.querySelector('#rateInfo')
 const updateRate=()=>{
@@ -288,6 +288,7 @@ const refreshRate=()=>{
 u.onchange=refreshRate
 form.addEventListener('input',billPreview)
 refreshRate()
+if(i<0)setupVoiceBill(form)
 form.onsubmit=e=>{
  e.preventDefault()
  const {selected:w,amount:a,rate,cents:converted}=billValues(),t=$('#title').value.trim(),date=$('#day').value
@@ -298,6 +299,107 @@ form.onsubmit=e=>{
  else{if(i<0)state.list.unshift(b);else state.list[i]=b;save()}
  dlg.close();render()
 }}
+function voiceAmount(value){
+  const digits='零一二三四五六七八九';
+  const normalize=s=>s.replace(/[〇两]/g,c=>c==='两'?'二':'零');
+  const read=s=>{
+    if(/^\d+(?:\.\d+)?$/.test(s))return Number(s);
+    s=normalize(s);
+    if(s.includes('万')){
+      const [before,after]=s.split('万');
+      return read(before)*10000+(after?read(after):0);
+    }
+    if(!/[十百千]/.test(s))return Number([...s].map(c=>digits.indexOf(c)).join(''));
+    let total=0,digit=0,lastUnit=1;
+    for(const c of s){
+      const unit={十:10,百:100,千:1000}[c];
+      if(unit){total+=(digit||1)*unit;lastUnit=unit;digit=0}
+      else digit=digits.indexOf(c);
+    }
+    return total+digit*(lastUnit>10&&/[十百千][一二三四五六七八九]$/.test(s)?lastUnit/10:1);
+  };
+  const [whole,fraction]=value.split('点');
+  return read(whole)+(fraction?read(fraction)/10**fraction.length:0);
+}
+function parseVoiceBill(words){
+  const s=words.normalize('NFKC').replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1');
+  const numbers='(?:\\d+(?:\\.\\d+)?|[零〇一二两三四五六七八九十百千万]+(?:点[零〇一二两三四五六七八九]+)?)';
+  const currencies='斯里兰卡卢比|卢比|LKR|人民币|CNY|RMB|块钱|元|块|美金|美元|USD';
+  const matches=[...s.matchAll(new RegExp('('+numbers+')\\s*('+currencies+')','gi'))];
+  if(matches.length>1)return {message:'听到了多笔金额，请每次说一笔。'};
+  let match=matches[0], currency;
+  if(match){
+    currency=/卢比|lkr/i.test(match[2])?'LKR':/美金|美元|usd/i.test(match[2])?'USD':'CNY';
+  }else{
+    match=s.match(new RegExp('(?:花了|付了|支付|共计|金额|一共)\\s*('+numbers+')','i'));
+    if(!match)match=s.match(new RegExp('('+numbers+')(?=[，,。！？；;]|$)'));
+  }
+  if(!match)return {message:'没听清金额。试试「椰子两百卢比，我付，四个人平摊」。'};
+  const amount=voiceAmount(match[1]);
+  if(!Number.isFinite(amount)||amount<.01||amount>100000000)return {message:'请确认金额后再识别。'};
+  const amountIndex=match.index;
+  const first=s.slice(0,amountIndex).replace(/(?:花了|付了|支付|共计|金额|一共)\s*$/,'');
+  const rest=s.slice(amountIndex+match[0].length);
+  const clauses=(first+'，'+rest).split(/[，,。！？；;]/).map(t=>t.trim()).filter(Boolean);
+  const person=state.names.findIndex(name=>name&&s.includes(name+'付'));
+  const payer=/我(?:来|先)?(?:付|垫)/.test(s)?team?.seat??0:person;
+  const room=/[1一]\s*[、和]?\s*[2二]号?房|第一间房/.test(s)?0:/[3三]\s*[、和]?\s*[4四]号?房|第二间房/.test(s)?1:/[4四]个?人|大家|全员/.test(s)?2:null;
+  const title=clauses.find(t=>!/^(?:我(?:来|先)?(?:付|垫)|[4四]个?人|大家|全员|平摊|均摊|分摊|[1一3三][、和]|第[一二]间房)/.test(t)&&!state.names.some(n=>n&&t.startsWith(n+'付')));
+  return {amount,currency,payer,room,title:title?.replace(/^(?:买了|买|记一笔|今天买了)\s*/, '').slice(0,48)};
+}
+function setupVoiceBill(form){
+  const button=form.querySelector('#voiceBillStart');
+  const wording=form.querySelector('#voiceBillWords');
+  const status=form.querySelector('#voiceBillStatus');
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let active;
+  function apply(){
+    if(!wording.value.trim()){status.textContent='请先说一句或填入一句消费记录。';return}
+    const entry=parseVoiceBill(wording.value);
+    if(entry.message){status.textContent=entry.message;return}
+    form.querySelector('#amt').value=entry.amount;
+    if(entry.title)form.querySelector('#title').value=entry.title;
+    if(entry.currency)form.querySelector('#unit').value=entry.currency;
+    if(entry.payer>=0)form.querySelector('#payer').value=entry.payer;
+    if(entry.room!==null)selectRoom(entry.room);
+    form.querySelector('#unit').onchange();
+    status.textContent=!entry.currency?'已识别金额，请核对币种和分摊后保存。':'已填入账单，请核对金额和分摊后保存。';
+  }
+  form.querySelector('#voiceBillApply').onclick=apply;
+  if(!Recognition){
+    button.hidden=true;
+    status.textContent='此浏览器可用手机键盘的听写功能，或直接输入一句。';
+    return;
+  }
+  button.onclick=()=>{
+    if(active){active.stop();return}
+    try{
+      const session=new Recognition();
+      active=session;
+      session.lang='zh-CN';
+      session.onresult=e=>{
+        if(!dlg.open||!form.isConnected)return;
+        wording.value=e.results[0][0].transcript;
+        apply();
+      };
+      session.onerror=()=>{
+        if(dlg.open&&form.isConnected)status.textContent='语音暂不可用，可用手机键盘听写或直接输入。';
+      };
+      session.onend=()=>{
+        active=null;
+        button.textContent='开始说话';
+        if(status.textContent==='正在听…')status.textContent='没有听到内容，可以再试一次。';
+      };
+      session.start();
+      button.textContent='结束录音';
+      status.textContent='正在听…';
+      dlg.addEventListener('close',()=>session.abort(),{once:true});
+    }catch{
+      active=null;
+      status.textContent='无法启动麦克风，可用手机键盘听写或直接输入。';
+    }
+  };
+}
 function removeBill(i){const b=state.list[i];modal('删除这笔支出？','<p>'+esc(b.t)+' · '+money(b.c)+'</p><p>'+(team?'全组可见，可在小组动态恢复。':'本机删除后将无法恢复。')+'</p><div class="row">'+B('取消','edit('+i+')')+B('确认删除','deleteConfirmed('+i+')','warm')+'</div>')}
 function deleteConfirmed(i){{if(team)enqueue('bill'+state.list[i].id,null);else{state.list.splice(i,1);save()}dlg.close();render()}}
 function kit(){let tasks=['按护照核对入境许可、保险和回程机票','核实 Aayu Lagoon、Highland View 四人床位','确认 Palm8 连住两晚、退房时间和费用','包车确认后备厢可放四人行李、司机食宿、高速停车、超时费和尾款币种','核对 Nanu Oya → Ella 车次、座位和停运备选','向船方确认元旦观鲸码头、接送和退改','保存离线地图、订单地址与车票截图','带转换插头、防晒、防蚊、薄外套和遮肩长衣'];return '<h2>随身工具</h2>'+offlinePanel()+banner()+'<div class="grid"><div>'+box('<h3>出发前 · '+tasks.filter((_,i)=>state.checks[i]).length+' / 8</h3>'+join(tasks.map((t,i)=>'<label class="item" style="display:block"><input type="checkbox" '+(state.checks[i]?'checked':'')+' onchange="state.checks['+i+']=this.checked;save();render()"> '+t+'</label>')))+box('<h3>出行参考</h3>'+link('入境 ETA ↗','https://www.eta.gov.lk/slvisa/visainfo/center.jsp?locale=en_US')+link('铁路订座 ↗','https://seatreservation.railway.gov.lk/')+link('皮杜兰加拉岩登山指南 ↗','https://blog.reservations.lk/pidurangala-rock-guide/')+link('佛牙寺参观须知 ↗','https://sridaladamaligawa.lk/faq/'))+'</div><div>'+mapSettings()+box('<h3>包车联系</h3><p>斯里兰卡时间比北京时间慢 2 小时 30 分钟。车程按原计划估算，出发前与司机核对。</p><input type="tel" placeholder="司机电话，含国家区号" value="'+esc(state.phone)+'" onchange="sharePhone(this.value)">'+(state.phone?link('拨打司机电话','tel:'+state.phone):''))+box('<h3>当地紧急联系</h3>'+row(link('报警 119','tel:119'),link('救护车 1990','tel:1990'))+link('查看号码来源 ↗','https://www.gov.uk/foreign-travel-advice/sri-lanka/getting-help'),'warm')+(team?box('<h3>数据备份</h3><p>导出账单、电话、备忘和个人清单，不含成员码。恢复到本机请先切回本机账本。</p>'+B('导出备份','backup()','primary fill')):box('<h3>本机数据</h3><p>仅当前浏览器保存，不跨设备同步。备份含账本、电话、备忘与清单，请妥善保管。恢复会替换本机数据。</p>'+B('导出备份','backup()','primary fill')+'<br><label>恢复 JSON 备份<input type="file" accept=".json" onchange="restore(this.files[0])"></label>'))+'</div></div>'}
