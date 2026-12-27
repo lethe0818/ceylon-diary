@@ -69,6 +69,17 @@ dialog form .row label{display:flex;align-items:center;gap:5px;min-height:44px;b
 .net strong{display:block;font:32px Georgia;margin-top:4px}
 .net small{color:#d9ebe1}
 .personalList .row{align-items:start}.personalList span{text-align:right;flex-shrink:0;max-width:46%}
+
+.splitMode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#edf3eb;border-radius:14px;padding:4px;margin-bottom:9px}
+.splitMode button{min-height:42px;padding:6px 2px}
+.payLine{border-bottom:1px solid #e9ebe5}
+.payLine summary{display:flex;align-items:center;gap:8px;min-height:50px;cursor:pointer;list-style:none}
+.payLine summary::-webkit-details-marker{display:none}
+.payLine summary span{flex:1;min-width:0}
+.payLine summary:after{content:"";width:6px;height:6px;flex:none;border:solid #62877b;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 4px 4px}
+.payLine[open] summary:after{transform:rotate(225deg)}
+.payLine .row{font-size:14px;background:#f5f7f1;padding:8px 10px}
+.payLine small{display:block}
 </style>
 <header><strong id="logo"></strong><small id="clock"></small></header><main></main><nav aria-label="旅行工具"></nav><dialog></dialog><dialog id="viewer"></dialog><dialog id="picker"></dialog><div role="status" id="toast"></div>
 <script>
@@ -287,12 +298,31 @@ function personalBill(i=team?.seat??0,mode=0){
  const people=join(state.names.map((n,j)=>tab(N(j),j,mode,j===i)))
  const totals=join(['个人消费','已垫付'].map((n,m)=>tab(n+'<b>'+money(m?paid:spent)+'</b>',i,m,m===mode)))
  const items=join(rows.map(x=>'<div class="item">'+row('<b>'+esc(x.t)+'</b><br><small>'+recordedDate(x)+' · '+N(x.p)+' 付 · '+x.w.length+' 人分摊</small>','<span><b>'+money(mode?x.c:share(x))+'</b><br><small>'+(mode?'个人承担 '+money(share(x)):'整笔 '+esc(x.a)+' '+esc(x.u))+'</small></span>')+'</div>'))
- modal('个人账单','<div class="people">'+people+'</div><div class="net">'+N(i)+' · '+(net>0?'应收':net<0?'应付':'已平账')+'<strong>'+money(Math.abs(net))+'</strong><small>已垫付 − 个人消费 · 按个人计算</small></div><div class="totals">'+totals+'</div><div class="personalList"><b>'+(mode?'垫付':'消费')+'明细 · '+rows.length+' 笔</b>'+(items||'<p>暂无相关记录</p>')+'</div>')
+ modal('个人账单','<div class="people">'+people+'</div><div class="net">'+N(i)+' · '+(net>0?'净应收':net<0?'净应付':'收支相抵')+'<strong>'+money(Math.abs(net))+'</strong><small>已垫付 − 个人消费 · 具体转账见账本</small></div><div class="totals">'+totals+'</div><div class="personalList"><b>'+(mode?'垫付':'消费')+'明细 · '+rows.length+' 笔</b>'+(items||'<p>暂无相关记录</p>')+'</div>')
+}
+
+let simplifyTransfers=false
+function directLines(){
+ const groups=new Map()
+ for(const x of state.list)x.w.forEach((from,k)=>{
+  const cents=portion(x,k),to=x.p,key=from*4+to
+  if(from===to||!cents)return
+  if(!groups.has(key))groups.set(key,{from,to,total:0,lines:[]})
+  const g=groups.get(key)
+  g.total+=cents
+  g.lines.push(row(esc(x.t)+'<small>'+recordedDate(x)+' · 共 '+money(x.c)+' · '+x.w.length+' 人分摊</small>','<b>'+money(cents)+'</b>'))
+ })
+ return join([...groups.values()].sort((a,b)=>a.from-b.from||a.to-b.to).map(g=>'<details class="payLine"><summary><span>'+N(g.from)+' → '+N(g.to)+'</span><b>'+money(g.total)+'</b></summary>'+join(g.lines)+'</details>'))
+}
+function transferView(out){
+ const tabs=join(['按实际垫付','智能抵消'].map((t,j)=>'<button type="button" aria-pressed="'+(!!j===simplifyTransfers)+'" class="'+(!!j===simplifyTransfers?'on':'')+'" onclick="simplifyTransfers='+!!j+';render()">'+t+'</button>'))
+ const hint=simplifyTransfers?'四人收支抵消后，按净额转账。':'直接还给垫付人，双方互垫时分别列出。点开查看明细。'
+ return '<div class="splitMode">'+tabs+'</div><p>'+hint+' 两种方案选一种即可。</p>'+((simplifyTransfers?out:directLines())||'无需转账')
 }
 function ledger(){let bal=[0,0,0,0],paid=[...bal];for(let x of state.list){paid[x.p]+=x.c;bal[x.p]+=x.c;x.w.forEach((j,k)=>bal[j]-=portion(x,k))}
 let v=[...bal],out=''
 while(v.some(x=>x<0)){let a=v.indexOf(Math.min(...v)),b=v.indexOf(Math.max(...v)),c=Math.min(-v[a],v[b]);out+=row(N(a)+' → '+N(b),'<b>'+money(c)+'</b>');v[a]+=c;v[b]-=c}
-return banner()+'<div class="grid"><div>'+box('<small>四人旅行总支出 · 人民币</small><div class="amount">'+money(sum())+'</div>'+'<div class="row">'+B('＋ 记一笔','edit()','fill')+B('个人账单','personalBill()','fill personal')+'</div>','dark')+box(row('<h3>分摊明细</h3>',B('设置成员','members()'))+'<p>成员 / 已垫付 / 应承担</p>'+join(bal.map((b,i)=>row(N(i),'<span>'+money(paid[i])+'　 /　'+money(paid[i]-b)+'</span>')))+'<hr style="border:0;margin:20px"><h3>建议转账</h3>'+(out||'已平账'))+'</div><div>'+box('<h3>全部支出 · '+state.list.length+' 笔</h3><p>点记录可修改或删除。'+(team?'联网时实时更新，待传账目自动重试。相同记录以最后到达的修改为准。':'本机保存。点上方开启四人共享。')+'</p>'+join(state.list.map((x,i)=>B(row('<b>'+esc(x.t)+(isPhoto(x.pic)?' · 有小票':'')+'</b><br><small>'+recordedDate(x)+' · '+N(x.p)+' 付 · '+x.w.map(N).join('、')+' 分摊</small>','<span>'+money(x.c)+'<br><small>'+x.a+' '+x.u+'</small></span>'),'edit('+i+')','item stack'))))+'</div></div>'}
+return banner()+'<div class="grid"><div>'+box('<small>四人旅行总支出 · 人民币</small><div class="amount">'+money(sum())+'</div>'+'<div class="row">'+B('＋ 记一笔','edit()','fill')+B('个人账单','personalBill()','fill personal')+'</div>','dark')+box(row('<h3>分摊明细</h3>',B('设置成员','members()'))+'<p>成员 / 已垫付 / 应承担</p>'+join(bal.map((b,i)=>row(N(i),'<span>'+money(paid[i])+'　 /　'+money(paid[i]-b)+'</span>')))+'<hr style="border:0;margin:20px"><h3>建议转账</h3>'+transferView(out))+'</div><div>'+box('<h3>全部支出 · '+state.list.length+' 笔</h3><p>点记录可修改或删除。'+(team?'联网时实时更新，待传账目自动重试。相同记录以最后到达的修改为准。':'本机保存。点上方开启四人共享。')+'</p>'+join(state.list.map((x,i)=>B(row('<b>'+esc(x.t)+(isPhoto(x.pic)?' · 有小票':'')+'</b><br><small>'+recordedDate(x)+' · '+N(x.p)+' 付 · '+x.w.map(N).join('、')+' 分摊</small>','<span>'+money(x.c)+'<br><small>'+x.a+' '+x.u+'</small></span>'),'edit('+i+')','item stack'))))+'</div></div>'}
 function members(){modal('四位旅伴','<p>改名会同步更新历史账目。</p><form>'+join(state.names.map((n,i)=>'<label>成员 '+(i+1)+'<input required maxlength="12" value="'+N(i)+'"></label>'))+'<button class="primary">保存</button></form>');$('form').onsubmit=e=>{e.preventDefault();let a=[...dlg.querySelectorAll('input')].map(i=>i.value.trim());if(a.includes('')||new Set(a).size<4)return alert('请使用四个不同的昵称');if(team)enqueue('names',a);else{state.names=a;save()}dlg.close();render()}}
 function edit(i=-1){let x=state.list[i]||{t:'',a:'',u:'LKR',p:team?.seat??0,date:local().slice(0,10),w:[0,1,2,3]},opt=(a,z)=>join(a.map((n,j)=>'<option value="'+j+'" '+(z===j?'selected':'')+'>'+esc(n)+'</option>'))
 modal(i<0?'新增支出':'编辑支出','<form>'+(i<0?'<details class="billPreview" id="voiceBill"><summary>语音记账</summary><label>说一句或输入一句<input id="voiceBillWords" type="text" maxlength="160" placeholder="椰子两百卢比，我付，四个人平摊"></label><div class="toolRow"><button type="button" id="voiceBillStart">开始说话</button><button type="button" id="voiceBillApply">识别这句话</button></div><small id="voiceBillStatus" aria-live="polite">语音由浏览器识别。识别后先核对，再保存。</small></details>':'')+'<input id="title" required maxlength="48" placeholder="花在哪儿？如包车尾款" value="'+esc(x.t)+'"><div class="row"><input id="amt" required type="number" step=".01" min=".01" max="100000000" inputmode="decimal" placeholder="金额" value="'+x.a+'"><select id="unit">'+['LKR','CNY','USD'].map(u=>'<option '+(u===x.u?'selected':'')+'>'+u+'</option>').join('')+'</select></div><div id="rateInfo" class="billPreview" aria-live="polite"></div><label>消费日期 · 斯里兰卡当地<input id="day" type="date" required value="'+billDate(x)+'"></label><label>谁垫付<select id="payer">'+opt(state.names,x.p)+'</select></label><div>谁分摊 · 勾选的人均分</div><div class="row">'+B('四人','selectRoom(2)')+B('1、2 号房客','selectRoom(0)')+B('3、4 号房客','selectRoom(1)')+'</div><div class="row" style="flex-wrap:wrap">'+join(state.names.map((n,j)=>'<label><input type="checkbox" value="'+j+'" '+(x.w.includes(j)?'checked':'')+'>'+N(j)+'</label>'))+'</div><details><summary>小票照片 · '+(isPhoto(x.pic)?'已附照片':'可选')+'</summary><small>照片会压缩。共享模式下全组可见，历史版本会保留，请先遮住敏感信息。</small><input type="file" accept="image/*" onchange="pickPhoto(this)"></details><div id="receipt"></div><div id="billPreview" class="billPreview" aria-live="polite"></div><button class="primary">保存账目</button>'+(i>=0?B('删除记录','removeBill('+i+')','warm'):'')+'</form>')
