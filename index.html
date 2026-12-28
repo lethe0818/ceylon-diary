@@ -141,9 +141,20 @@ dialog form .row label{display:flex;align-items:center;gap:5px;min-height:44px;b
 #flora .fmap button{padding-inline:4px}
 #flora .fdetail .fmuted{font-size:13px}
 #flora .picks button{display:block}#flora .picks b{font-size:clamp(11px,3.25vw,16px)}#flora .picks small{font-size:clamp(10px,2.9vw,13px)}
+.wx{margin:12px 0 8px;padding:12px 12px 0;border-radius:16px;background:#eaf1e9;color:#184e45;font-size:14px;font-variant-numeric:tabular-nums}
+.wx .wxt{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.wx small,.wx a{font-size:12px;color:#50685e;padding:0;display:inline}
+.wx a{text-decoration:underline}
+.wx button{color:#116854;font-size:13px;padding:0 4px;min-height:38px;background:none}
+.wxrow{display:grid;grid-template-columns:1.45fr 1fr 1.12fr .65fr;gap:3px;align-items:center;margin:10px 0;font-size:clamp(12px,3.3vw,14px)}
+.wxrow strong{text-align:right;color:#156854}
+.wx summary{cursor:pointer;padding:8px 0;color:#156854;font-weight:600;font-size:13px}
+.wxhrs{display:flex;overflow:auto;gap:5px;margin:6px 0 10px}
+.wxhrs span{flex:0 0 48px;text-align:center;background:#fffdf8;border-radius:10px;padding:6px 2px;line-height:1.6;font-size:12px}
+@media(max-width:365px){.wx{padding:10px 8px 0}.wxrow{grid-template-columns:1.3fr 1fr 1.2fr .72fr;font-size:11px}}
 </style>
 <header><strong id="logo"></strong><small id="clock"></small></header><main></main><nav aria-label="旅行工具"></nav><dialog></dialog><dialog id="viewer"></dialog><dialog id="picker"></dialog><div role="status" id="toast"></div>
-<dialog id="flora" data-guide="top38" aria-label="康提皇家植物园导览"></dialog><script>
+<dialog id="flora" data-guide="wx38" aria-label="康提皇家植物园导览"></dialog><script>
 const D=[
 ['尼甘布','Negombo','机场 → 尼甘布 · 16 km / 30–45 分钟','Aayu Lagoon','12/26 晚到 → 12/27 10:00','1 间 · 仅显示 1 位成人，核对其余住客和晚到接待','泻湖边的第一晚','尼甘布的渔船和泻湖适合清晨散步。今晚先休息，次日赶早，提前让酒店准备打包早餐。',[
 ['21:00','抵达科伦坡机场','Bandaranaike International Airport','入境、取行李，连上网络后与司机核对车牌和出口。','plane'],['接机后','包车前往尼甘布','Negombo','车程约 30–45 分钟，另留出入境和取行李的时间。','car'],['夜间','入住 Aayu Lagoon','Aayu Lagoon Negombo','确认明早集合时间，备好第二天的随身包。','bed']]],
@@ -336,7 +347,77 @@ function maps(q,hotel=null){
 }
 function mapSettings(){return box('<h3>'+I('map')+' 常用地图</h3><select aria-label="常用地图" id="mapsPref" onchange="remember(this.value)"><option value="">每次询问</option>'+join(Object.entries(providers).map(([k,v])=>'<option value="'+k+'" '+(preferred===k?'selected':'')+'>'+v+'</option>'))+'</select><p>若未安装对应 App 或搜索无结果，可切回每次询问。</p>')}
 
-function trip(){let x=D[d];return todayHero('<div class="hero"><div class="cap">SRI LANKA　 /　 08 DAYS</div><h1>斯里兰卡</h1>2026.12.26 — 2027.01.02<br>'+B(I('map')+' 八日路线　↗','overview()','')+((today()>=0&&today()<=7)?B('回到今日模式','showCover=false;render()',''):'')+'</div>')+'<div class="days">'+join(D.map((v,i)=>B('<span>'+dt(i)+' 周'+'六日一二三四五六'[i]+'</span><b>'+(i===3?'努沃勒':v[0])+'</b>','choose('+i+')',i===d?'on':'')))+'</div><div class="grid"><div>'+box(row('<h2>'+x[0]+'</h2>','<span class="tag">DAY 0'+(d+1)+'　/　08</span>')+'<div class="timeNote">斯里兰卡当地时间 · 比北京时间慢 2 小时 30 分<br><small>未特别标注均为建议时间，车程为估算；航班按机票，火车和观鲸按最终确认。</small></div>'+'<div class="route">'+I('car')+' '+x[2]+'</div>'+itineraryRows(x)+B(I('car')+' 给司机看英文路线','driver()','soft fill'))+'</div><div>'+(d<7?stay(d):'')+box('<h3>'+I('sun')+' 当日提醒</h3><p>'+dayNotes[d]+'</p>'+join(scheduleSources[d].map(([n,u])=>link(n+' ↗',u))),'warm')+box('<h3>行程调整与备忘'+(team?' · 小组共享':'')+'</h3><textarea maxlength="1200" onchange="shareNote(this.value)" placeholder="集合时间、车牌、临时变动…" oninput="if(!team){state.notes[d]=this.value;save()}">'+esc(state.notes[d]||'')+'</textarea>')+'</div></div>'}
+const weather=(()=>{
+const places=['科伦坡机场','尼甘布','品纳维拉','皮杜兰加拉岩','皇家植物园','康提','努沃勒埃利耶','埃勒','米瑞莎','加勒']
+const days=[[[0,21,22],[1,23,23]],[[1,6,7],[2,9,11],[3,15,18]],[[4,12,15],[5,16,20]],[[5,8,9],[6,11,19]],[[6,7,10],[7,11,18]],[[7,6,10],[8,15,20]],[[8,6,18]],[[8,8,9],[9,9,14],[0,17,22]]]
+const key='ceylon.weather.1',day=i=>new Date(Date.UTC(2026,11,26+i)).toISOString().slice(0,10)
+let cache=null,busy=false,failed=false,last=0
+try{const c=JSON.parse(localStorage.getItem(key));if(c?.rows?.length===8&&Number.isFinite(c.time))cache=c}catch{}
+const round=n=>Number.isFinite(n)?Math.round(n):null
+function parse(a){
+ if(a?.length!==places.length)throw Error()
+ const rows=days.map((stops,i)=>stops.map(([p,start,end])=>{
+ const {daily:v,hourly:h}=a[p],date=day(i),j=v.time.indexOf(date)
+ if(j<0)return null
+ const hours=[]
+ for(let t=start;t<=end;t++){
+ const k=h.time.indexOf(date+'T'+String(t).padStart(2,'0')+':00')
+ if(k>=0&&Number.isFinite(h.temperature_2m[k]))hours.push([t,round(h.temperature_2m[k]),round(h.precipitation_probability[k])])
+ }
+ const x=[v.weather_code[j],v.temperature_2m_min[j],v.temperature_2m_max[j]].map(round)
+ if(x.includes(null))throw Error()
+ return [...x,round(v.precipitation_probability_max[j]),hours]
+ }))
+ if(!rows.some(r=>r[0]))throw Error()
+ return {rows,time:Date.now()}
+}
+function name(c){return c>=95?'雷雨':c>=85?'阵雪':c>=80?'阵雨':c>=71?'雪':c>=65?'大雨':c>=63?'中雨':c>=61?'小雨':c>=51?'毛毛雨':c>=45?'雾':['晴','晴间云','多云','阴'][c]||'—'}
+function card(i){
+ const past=i<today(),a=cache?.rows[i],stamp=cache?new Date(cache.time+19800000).toISOString():''
+ const stale=stamp&&stamp.slice(0,10)!==local().slice(0,10)
+ const info=!navigator.onLine?'离线':failed?'更新失败':busy?'更新中':stale?'上次缓存':'更新'
+ const content=days[i].map(([p],j)=>{
+ const r=a?.[j];if(!r)return ''
+ const [c,l,h,rain,hours]=r
+ const icon=c>=51?'☂':c>=3?'☁':'☀'
+ return '<div class="wxrow"><b>'+places[p]+'</b><span>'+icon+' '+name(c)+'</span><span>'+l+'–'+h+'°C</span><strong>'+(rain==null?'—':rain+'%')+'</strong></div>'
+ }).join('')
+ const detail=days[i].map(([p],j)=>{
+ const hrs=a?.[j]?.[4];if(!hrs?.length)return ''
+ return '<b>'+places[p]+'</b><div class="wxhrs">'+hrs.map(([t,v,r])=>'<span>'+t+'时<br><b>'+v+'°</b><br>'+(r==null?'—':r+'%')+'</span>').join('')+'</div>'
+ }).join('')
+ return '<div class="wxt"><b>'+dt(i)+(past?' 天气回顾':' 天气预报')+'</b><small>全天温度 · 最高降水概率</small></div>'+(content||'<small>'+(busy?'正在获取天气…':!navigator.onLine?'暂无离线天气，联网后自动更新':failed?'暂时无法加载，稍后自动重试':'该日超出预报范围')+'</small>')+
+ (detail?'<details><summary>游玩时段 · 逐小时天气</summary>'+detail+'<small>当地时间 · 气温与降水概率'+(i===6?' · 岸上天气，出海以船方通知为准':'')+'</small></details>':'')+
+ '<div class="wxt"><small><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · '+info+(content?' '+stamp.slice(5,10).replace('-','/')+' '+stamp.slice(11,16):'')+'</small><button type="button" onclick="weather.refresh(true)" '+(busy?'disabled':'')+'>刷新</button></div>'
+}
+function paintWx(){for(const el of document.querySelectorAll('[data-wx]')){
+ const open=el.querySelector('details')?.open;el.innerHTML=card(+el.dataset.wx)
+ if(open&&el.querySelector('details'))el.querySelector('details').open=true
+}}
+async function refresh(force=false){
+ if(busy||document.hidden)return
+ if(!navigator.onLine){paintWx();return}
+ const age=Date.now()-cache?.time
+ if(!force&&((!failed&&age>=0&&age<3*3600000&&new Date(cache.time+19800000).toISOString().slice(0,10)===local().slice(0,10))||Date.now()-last<60000))return
+ if(today()<-7||today()>14){paintWx();return}
+ busy=true;failed=false;last=Date.now();paintWx()
+ const ctrl=new AbortController(),id=setTimeout(()=>ctrl.abort(),12000)
+ try{
+ const res=await fetch('https://api.open-meteo.com/v1/forecast?latitude=7.18,7.21,7.30,7.95,7.27,7.29,6.97,6.87,5.95,6.03&longitude=79.88,79.84,80.39,80.76,80.60,80.64,80.77,81.05,80.46,80.22&timezone=Asia%2FColombo&past_days=7&forecast_days=8&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,precipitation_probability,weather_code',{cache:'no-store',signal:ctrl.signal,referrerPolicy:'no-referrer'})
+ if(!res.ok)throw Error()
+ cache=parse(await res.json())
+ try{localStorage.setItem(key,JSON.stringify(cache))}catch{}
+ }catch{failed=true}finally{clearTimeout(id);busy=false;paintWx()}
+}
+window.addEventListener('online',()=>refresh(true))
+window.addEventListener('offline',paintWx)
+document.addEventListener('visibilitychange',()=>refresh())
+window.addEventListener('pageshow',()=>refresh())
+setInterval(()=>refresh(),300000)
+queueMicrotask(()=>refresh())
+return {html:i=>'<section class="wx" data-wx="'+i+'">'+card(i)+'</section>',refresh}
+})()
+function trip(){let x=D[d];return todayHero('<div class="hero"><div class="cap">SRI LANKA　 /　 08 DAYS</div><h1>斯里兰卡</h1>2026.12.26 — 2027.01.02<br>'+B(I('map')+' 八日路线　↗','overview()','')+((today()>=0&&today()<=7)?B('回到今日模式','showCover=false;render()',''):'')+'</div>')+'<div class="days">'+join(D.map((v,i)=>B('<span>'+dt(i)+' 周'+'六日一二三四五六'[i]+'</span><b>'+(i===3?'努沃勒':v[0])+'</b>','choose('+i+')',i===d?'on':'')))+'</div><div class="grid"><div>'+box(row('<h2>'+x[0]+'</h2>','<span class="tag">DAY 0'+(d+1)+'　/　08</span>')+weather.html(d)+'<div class="timeNote">斯里兰卡当地时间 · 比北京时间慢 2 小时 30 分<br><small>未特别标注均为建议时间，车程为估算；航班按机票，火车和观鲸按最终确认。</small></div>'+'<div class="route">'+I('car')+' '+x[2]+'</div>'+itineraryRows(x)+B(I('car')+' 给司机看英文路线','driver()','soft fill'))+'</div><div>'+(d<7?stay(d):'')+box('<h3>'+I('sun')+' 当日提醒</h3><p>'+dayNotes[d]+'</p>'+join(scheduleSources[d].map(([n,u])=>link(n+' ↗',u))),'warm')+box('<h3>行程调整与备忘'+(team?' · 小组共享':'')+'</h3><textarea maxlength="1200" onchange="shareNote(this.value)" placeholder="集合时间、车牌、临时变动…" oninput="if(!team){state.notes[d]=this.value;save()}">'+esc(state.notes[d]||'')+'</textarea>')+'</div></div>'}
 function overview(){routeOverview()}
 function driver(){let x=D[d];modal('Driver’s itinerary','<h2>'+dt(d)+' · '+x[1]+'</h2><p>All times are Sri Lanka local time. Suggested schedule, subject to tickets and road conditions. 4 passengers.</p><p style="font-size:16px">'+driverNotes[d]+'</p>'+join(x[8].filter(a=>a[2]).map((a,i)=>row('<b>'+a[2]+'</b>',map(a[2]))))+(x[3]?'<b>Stay · '+x[3]+'</b>':''))}
 function choose(i){
@@ -736,7 +817,7 @@ async function checkOffline() {
   try {
     const registration=await navigator.serviceWorker.getRegistration();
     const cached=await caches.match(new URL('./', location.href).href, {cacheName:'ceylon-diary-offline-'+offlineRevision});
-    offlineText=registration?.active && cached && (await cached.text()).includes('data-guide="top38"') ? '离线已就绪' : '尚未下载';
+    offlineText=registration?.active && cached && (await cached.text()).includes('data-guide="wx38"') ? '离线已就绪' : '尚未下载';
   } catch {offlineText='此浏览器暂不支持离线下载'}
   paintOffline();
 }
@@ -753,8 +834,8 @@ async function downloadOffline() {
     const timeout=new Promise((_,reject)=>setTimeout(()=>reject(Error('offline timeout')),12000));
     await Promise.race([navigator.serviceWorker.ready,timeout]);
     const homeURL=new URL('./',location.href).href;
-    const fresh=await fetch(homeURL+'?offline=top38',{cache:'no-store',signal:AbortSignal.timeout(25000)});
-    if(!fresh.ok||!(await fresh.clone().text()).includes('data-guide="top38"'))throw Error('missing guide');
+    const fresh=await fetch(homeURL+'?offline=wx38',{cache:'no-store',signal:AbortSignal.timeout(25000)});
+    if(!fresh.ok||!(await fresh.clone().text()).includes('data-guide="wx38"'))throw Error('missing guide');
     await (await caches.open('ceylon-diary-offline-'+offlineRevision)).put(homeURL,fresh);
     await checkOffline();
     if(offlineText!=='离线已就绪')throw Error('cache missing');
@@ -1027,7 +1108,7 @@ function status(){
 }
 function show(y=0){
  f.innerHTML=head()+'<div class="fwrap">'+(detail>=0?pageOf(detail):
- (tab===0?'<div class="fhero" style="background-image:linear-gradient(90deg,#062f29de,#04291942),url('+photoURLs[3]+')"><small>PERADENIYA　 /　 DAY 03</small><h2>皇家植物园</h2><p>12:30 – 15:00　·　38 种植物</p>'+btn('打开植物图鉴　→','switchTo(1)','')+'</div><div class="fsave"><small id="fstate" role="status"></small><button class="soft" id="fdown" onclick="flora.cache()">保存离线包</button></div>':'')+
+ (tab===0?'<div class="fhero" style="background-image:linear-gradient(90deg,#062f29de,#04291942),url('+photoURLs[3]+')"><small>PERADENIYA　 /　 DAY 03</small><h2>皇家植物园</h2><p>12:30 – 15:00　·　38 种植物</p>'+btn('打开植物图鉴　→','switchTo(1)','')+'</div>'+weather.html(2)+'<div class="fsave"><small id="fstate" role="status"></small><button class="soft" id="fdown" onclick="flora.cache()">保存离线包</button></div>':'')+
  '<div class="ftabs">'+join(['路线地图','植物图鉴','我的打卡'].map((t,i)=>chip(t,'switchTo('+i+')',tab===i)))+'</div>'+(tab===0?highlights()+walk():library()))+'<div id="fwarn" role="status" hidden></div></div>'
  if(detail<0&&tab)grid()
  if(ram){Q('#fwarn').hidden=false;Q('#fwarn').className='fnotice';Q('#fwarn').textContent='浏览器存储不可用，打卡只在本次打开期间有效。'}
